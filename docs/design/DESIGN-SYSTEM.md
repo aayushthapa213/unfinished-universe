@@ -164,7 +164,7 @@ Camera: exponential damping with lambda 4 (about 0.25s to cover most of the gap)
 | chrome / rail | 20 | Top bar, chapter rail |
 | menu | 30 | Quick menu / chapter overview |
 | panel | 40 | Project detail panel |
-| assistant | 45 | Lab assistant when opened as a panel |
+| lab | 45 | Lab experiment detail when opened as a full-screen sheet (phones) |
 | toast | 50 | Transient status |
 | skipLink | 60 | "Skip the journey" link at first focus |
 

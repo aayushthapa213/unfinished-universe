@@ -8,12 +8,12 @@ Reference: `docs/architecture/BLUEPRINT.md` (section numbers below point there).
 In the slice:
 - **01 The Beginning**: the seed in the void, the first blade rising, a short intro (≤ 12 s per stage2's shot list, skippable from frame 1), ending in the camera at the Discover approach.
 - **02 Discover Aayush**: first platform, one anchored text block set (identity, philosophy) with real verified content.
-- **06 project gateway: BuildMyPC.** One gateway in the projects gallery, opening `ProjectPanel` with the full project structure (problem, concept, contribution, implementation, architecture, features, challenges, links). Picked over The Lamjung Drop because it has fewer open factual questions (scout-projects: the Lamjung Drop's client relationship and placeholder phone numbers are unresolved) and it already uses the same 3D stack. Its `aiAssistance` wording is still unverified, so the slice shows it behind the dev-only "unverified" badge (BLUEPRINT §6.4).
+- **06 project gateway: BuildMyPC.** One gateway in the projects gallery, opening `ProjectPanel` with the full project structure (problem, concept, contribution, implementation, architecture, features, challenges, links). Picked over The Lamjung Drop because it has fewer open factual questions (scout-projects: the Lamjung Drop's placeholder phone numbers are unresolved; its relationship is now settled by captain decision Q4) and it already uses the same 3D stack. Its `aiAssistance` wording is still unverified, so the slice shows it behind the dev-only "unverified" badge (BLUEPRINT §6.4).
 - The travel between them. Chapters 03–05 exist as **grey-box placeholder places and minimal sections** (heading + one line), so the scroll length, rail and deep links are real.
 - **Chapter rail, Quick menu (with Contact), Skip intro, Lite/3D toggle**, document (lite) layout for all of the above, reduced-motion path, tier detection and adaptation.
 - A minimal **Connect** content block reachable from the Quick menu (email + GitHub, verified links only). The 09 place itself is not in the slice.
 
-Not in the slice: chapters 03–05 and 07–09 art and content, the AI assistant UI (the worker skeleton is an optional parallel task, T11), Blender hero assets (procedural only), deploy beyond a preview `workers.dev` URL, final copy.
+Not in the slice: chapters 03–05 and 07–09 art and content, the Lab experiments (post-slice, section 6; the AI assistant is deferred, captain decision Q6), Blender hero assets (procedural only), deploy beyond a preview `workers.dev` URL, final copy.
 
 ## 2. Components needed
 
@@ -72,11 +72,21 @@ Each task is sized for one crewmate in one session. "Deps" must be merged first.
 | T8 | **Chapter 01 intro** | sonnet | T5, T7 | `animation/intro.ts` timeline driving seed/blade/camera, skip control, reduced-motion end frame, deep-link bypass | Check 1 and 9 pass; intro ≤ 12 s; skip from frame 1 |
 | T9 | **Project gateway → panel** | sonnet | T6, T7 | Gateway interaction in 06 (hover/focus states, ≥ 44 px hit area via a DOM button anchored to the gateway), `#projects/buildmypc` deep link, panel content from the content model | Panel opens from 3D gateway, keyboard and deep link; focus is trapped and restored; axe clean with panel open |
 | T10 | **QA pass + perf** | sonnet | T1–T9 | Full Playwright smoke (BLUEPRINT §10), axe, lite route, contact-in-one-action test, Lighthouse, throttled fps + memory checks, iOS manual notes | All 18 acceptance checks reported pass/fail with evidence; failures filed as fix tasks |
-| T11 | *(optional, parallel after T1)* **Assistant worker skeleton** | sonnet | T1, T2 | `worker/` with health route, request validation, mock mode, limiter DOs, `build-knowledge`; no browser UI | `wrangler dev` streams a `[dev mock]` reply; limiter and validation unit tests pass; no real key needed |
 
-Order and parallelism: T1 → (T2 ∥ T3) → T4 → T5 → (T6 ∥ T7) → (T8 ∥ T9) → T10. T11 can run any time after T2.
+Order and parallelism: T1 → (T2 ∥ T3) → T4 → T5 → (T6 ∥ T7) → (T8 ∥ T9) → T10.
 
 ## 5. Inputs the slice needs from others
 
 - Stage 2: `docs/experience/world-layout.json` (values), `docs/design/tokens.json`, chapter slugs from `IA-AND-NAVIGATION.md`, the seed states and lighting rules from `CREATIVE-DIRECTION.md`, Chapter 01 shot list from `NARRATIVE.md`. If any is missing, T3/T4/T7/T8 use the placeholders here and flag it.
 - Captain (via first mate), not blocking the slice: BuildMyPC AI-assistance wording; headline choice. Until then the dev badge stays on those claims and production hides them.
+
+## 6. After the slice: Lab experiments (Chapter 07)
+
+Spec: INTERACTION-SPEC §4. The AI assistant and its worker task (the old T11) are deferred by captain decision Q6, 2026-12-07. These run with the post-slice chapter work, after T10.
+
+| # | Task | Owner | Deps | Done when |
+|---|---|---|---|---|
+| L1 | **Logbook export** (not crew code): the first mate picks one landed task with public commits, exports and sanitises its five excerpts into `src/content/data/lab-logbook.json` with `verified: false`; the captain approves the exact text | first mate + captain | a landed task | Approval recorded; a grep of the file finds no email address, key, local path or private repo name |
+| L2 | **Logbook UI** | sonnet | T2, T4, L1 | Renders in world, lite and no-JS per the state table; hidden while unverified; commit links checked at build |
+| L3 | **Growth bench core**: `generate`, `parseGrowParam`, `labStore`, controls, SVG lite view | sonnet | T4 | Determinism and cap tests pass; works with no WebGL; `?grow=` round-trips |
+| L4 | **Lab place, GrowView, seed state 07**, and environment scaffolding switched to `generate` | opus | T7, L3 | Structure is one draw call; tier caps hold; reduced motion shows the finished structure; `lab` chunk ≤ 20 KB gzip in the size report |

@@ -19,11 +19,12 @@ The site is one document. Every chapter is a real `<section id>` in reading orde
 | `/#projects` | 06 The Gateways | Lands at the first gate |
 | `/projects/<slug>` | Project detail panel opened over the Gateways, camera at that project's gate | Real URL (pushState). Server/Worker serves the same app shell; panel content is also server-rendered in the document for no-JS reading |
 | `/#lab` | 07 The Scaffold | |
+| `/?grow=<seed>-<branching>-<reach>-<unfinished>#lab` | 07 with the Growth bench set to those values | Made by the bench's "Copy link". Invalid values fall back to the defaults with a one-line note |
 | `/#beyond` | 08 The Far Edge | |
 | `/#connect` | 09 The Beacon | |
 | `/?mode=lite` | Reading mode (lite) | Also toggled in the menu; choice stored in localStorage |
 
-Project slugs (from [PR]): `lamjung-drop`, `buildmypc`, `shopit-nepal`, `ird-coupon-checker`, `attendance` (optional), and `smaller-works` for the alcove group. The slug list is data, not code.
+Project slugs (from [PR]): `lamjung-drop`, `buildmypc`, `shopit-nepal`, `ird-coupon-checker`, and `smaller-works` for the alcove group. The slug list is data, not code.
 
 Loading `/#projects` or `/projects/<slug>` directly skips the intro and places the camera at that place with no fly-through ([TECH] 3.1 test plan).
 
@@ -42,8 +43,8 @@ The Causeway runs left to right. Progress (0 to 1) is the camera's position alon
           |----------|----------|----------|----------|----------|----------|----------|----------|----------|---------|
  dwell    [=]       [==]      [===]       [==]      [===]      [=====================]   [==]       [==]      [====]
  place    01         02         03         04         05                   06              07         08        09
-          *          ∩         ▁▃▅▇        ◯ —       ‖‖ ‖‖     ⌂ ⌂ ⌂ ⌂ ⌂ · · ·            #◊#        ._____    ▣ *
-          Still     Listening  Step-     Lookout    The Works  The Gateways (5 gates          The       Far Edge   Beacon
+          *          ∩         ▁▃▅▇        ◯ —       ‖‖ ‖‖     ⌂ ⌂ ⌂ ⌂ · · ·              #◊#        ._____    ▣ *
+          Still     Listening  Step-     Lookout    The Works  The Gateways (4 gates          The       Far Edge   Beacon
           Point     Arch       stones                          + smaller-works alcoves)       Scaffold
  biome    A          A+B        A          A          A         A+B                          A+B        A          A
  seed     born      settled    guide      thread     spark      key                           core       far        arrived
@@ -61,7 +62,7 @@ The Causeway runs left to right. Progress (0 to 1) is the camera's position alon
 | 08 | beyond | The Far Edge | 0.87 | 0.85 | 0.89 |
 | 09 | connect | The Beacon | 0.97 | 0.94 | 1.00 |
 
-Gate sub-stops inside 06: 0.52, 0.56, 0.60, 0.64, 0.67 (optional 5th), alcoves 0.69.
+Gate sub-stops inside 06: 0.53, 0.57, 0.61, 0.65, alcoves 0.68. Lab sub-stops inside 07: Logbook 0.76, Growth bench 0.78. Both sets live in their place definitions, not in world-layout.json.
 
 Why these numbers: about 10% of scroll per place, with 06 given 20% because it holds the most content. Travel gaps of 0.04 to 0.06 between places feel like a short walk at normal scroll speed, not a long wait. Stage 3 may scale the total page height but must not change the ratios without updating world-layout.json.
 
@@ -103,7 +104,7 @@ A first-focus skip link "Skip the journey: read as a page" and a toggle in the m
 - Layout: single column (68ch), generous space, the chapter number and place name in mono above each title, a still illustration per chapter (a pre-rendered frame of that place, lazy loaded, `alt` describing the place) instead of the canvas.
 - The seed appears as a small static red dot next to the current chapter in the side index. Still one per view.
 - Projects show their full detail inline (no panels).
-- The assistant works as a normal inline form if the API is up.
+- The Lab works inline: the Logbook as an ordered list of stages, each excerpt in a `<details>`; the Growth bench as the same controls driving a flat SVG drawing of the structure (no WebGL).
 - A persistent "Return to the world" button (hidden when WebGL is unavailable).
 - No WebGL is loaded in reading mode, which also serves as the low-power path.
 
@@ -132,4 +133,4 @@ iOS Safari: use `svh` for the stage; address-bar resize must not recreate the ca
 
 ## 6. No WebGL
 
-When WebGL is missing, the context fails to create, or the context is lost and cannot be restored ([TECH] 4): switch to reading mode automatically, with a one-line notice ("Showing the reading version; your browser couldn't start the 3D world.") and no "Return to the world" button. All content, projects, assistant and contact work. Nothing is behind the canvas.
+When WebGL is missing, the context fails to create, or the context is lost and cannot be restored ([TECH] 4): switch to reading mode automatically, with a one-line notice ("Showing the reading version; your browser couldn't start the 3D world.") and no "Return to the world" button. All content, projects, both Lab experiments (the Growth bench as SVG) and contact work. Nothing is behind the canvas.

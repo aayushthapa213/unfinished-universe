@@ -4,6 +4,7 @@
 - **[SP]** `.firstmate/reports/scout-profile.md` (with its own source key: OLD = aayush04.com.np, GH = GitHub profile)
 - **[PR]** `.firstmate/reports/scout-projects.md` (section number given, e.g. [PR 3.2])
 - **[CAP]** `.firstmate/MISSION.md`, facts the captain supplied
+- **[CAPQ n]** the captain's answers to the plan review, recorded as dated decisions in `.firstmate/HANDOFF.md` (2026-12-07), e.g. [CAPQ 4] for question 4
 
 Draft copy is in quotes and is a draft only; final wording comes later (humanizer pass). Anything marked **⚑ captain** is an open question from the scouts and must be settled before that line ships. Places and progress values: CREATIVE-DIRECTION.md section 4 and `world-layout.json`.
 
@@ -56,7 +57,7 @@ Reduced motion: shot 6's end frame shown directly, no intro. Return visits in th
   - Most satisfying: watching an idea become a working, shareable product [CAP].
   - Self-description: curious, an observer, a problem-solver, quiet but ambitious [CAP].
   - Philosophy line: "Learning, exploring every day and becoming a little better than who I was yesterday." [CAP]
-  - Optional: the old site's line "Agents write the first draft. I make the calls." [SP: OLD] **⚑ captain** (carry it over or not, per [SP] "Unverifiable").
+  - Tagline: the old site's line "Agents write the first draft. I make the calls." [SP: OLD], kept by the captain [CAPQ 3].
 - **Primary interaction:** hovering or focusing the arch's opening brings the next place into sharper focus (fog clears a little toward it). Two small hotspots on the arch feet open nothing; they are the text plates themselves, readable without interaction.
 - **Seed:** settled in the arch's opening; follows pointer or focus gently.
 - **Transition:** the path dips under the arch and climbs; the first stepstone appears.
@@ -90,7 +91,7 @@ Reduced motion: shot 6's end frame shown directly, no intro. Return visits in th
 - **Place:** a lookout platform hanging over the void, facing a vast thin ring standing far out in the fog. Small stone markers on the railing each name one interest.
 - **What the visitor sees:** the ring, the markers, one short paragraph.
 - **What they learn (all [CAP]):** AI and machine learning; AI agents, Claude and Claude Code, harness engineering, agentic development workflows; full-stack development; creative coding; emerging technology; space, astronomy and science; animation, filmmaking and storytelling; nature and the mysteries of the universe.
-  - Evidence hook, tying interests to work: recent repos use agent-crew workflows (AGENTS.md, CLAUDE.md, usage logs) [PR 0, 3.1, 3.2]. Wording **⚑ captain** ([PR 5] item 4).
+  - Evidence hook, tying interests to work: recent repos use agent-crew workflows (AGENTS.md, CLAUDE.md, usage logs) [PR 0, 3.1, 3.2], and the Lab's Logbook (07) shows the workflow behind this site. Wording: "I design and spec the product, direct AI agent crews to build it, and review and own every decision." [CAPQ 2]
 - **Primary interaction:** markers are focusable. Focusing one draws a faint cobalt line from the marker to a point on the ring (decorative), and shows one sentence about that interest. One open at a time.
 - **Seed:** thread; arcs up to the ring and leaves a single red tick.
 - **Transition:** the path turns back toward solid ground; stone pillars of a workshop are ahead.
@@ -110,7 +111,7 @@ Reduced motion: shot 6's end frame shown directly, no intro. Return visits in th
   3. **3D and interactive on the web.** three.js, React Three Fiber, drei, glTF pipeline [PR 3.2]. Proof: BuildMyPC.
   4. **Edge deployment and small tools.** Cloudflare Workers, Vercel, Render; dependency-free tools [PR 3.1, 3.2, 3.3, 3.4]. Proof: IRD Coupon Checker.
   5. **ML experiments.** Python, pandas, scikit-learn, Keras CNN and LSTM, YOLO, Streamlit [SP: OLD skills; PR 3.8]. Labelled honestly as 2025 learning work.
-  6. **Agentic development.** Directs AI agent crews with written specs (AGENTS.md, CLAUDE.md, skills) [PR 0, 3.2]. Wording **⚑ captain**.
+  6. **Agentic development.** "I design and spec the product, direct AI agent crews to build it, and review and own every decision." [CAPQ 2] Evidence: written specs for agent crews (AGENTS.md, CLAUDE.md, skills) [PR 0, 3.2]. Proof: BuildMyPC, and the Logbook in the Lab (07).
   - Approach line (draft): "Start from the problem, write it down, build the smallest thing that works, test it, ship it." Reflects patterns seen in repos (docs/product, tests, CI) [PR 3.1, 3.2]; final wording **⚑ captain**.
   - README-only skills (NestJS is evidenced by [PR 3.3]; Chakra, C, Power BI, Canva are not) stay out unless confirmed [SP: Conflicts 2].
 - **Primary interaction:** focusing or hovering a capability lifts its pillar group slightly and highlights its proof links. Proof links travel to the project gateway (camera move, then the panel can open).
@@ -125,38 +126,41 @@ Reduced motion: shot 6's end frame shown directly, no intro. Return visits in th
 - **Progress:** 0.60 (dwell 0.50 to 0.70, the longest stretch on the Causeway)
 - **Purpose:** the main event. Real projects with substance.
 - **Place:** a long colonnade grown from one sculpted mass (Biome B accent). Each flagship has a full gate. Smaller works sit in a row of low alcoves at the end.
-- **Sub-stops inside the dwell (for the camera; evenly spaced):** gate 1 at 0.52, gate 2 at 0.56, gate 3 at 0.60, gate 4 at 0.64, gate 5 (optional) at 0.67, alcoves at 0.69. If there are only four flagships, spread them over 0.52 to 0.66.
+- **Sub-stops inside the dwell (for the camera; evenly spaced):** gate 1 at 0.53, gate 2 at 0.57, gate 3 at 0.61, gate 4 at 0.65, alcoves at 0.68. Four gateways [CAPQ 5].
 - **What the visitor sees:** at each gate, a plate with name, one-line problem, stack meta and "Open project". The opened detail follows INTERACTION-SPEC section 3.
 - **Projects (order from [PR 4]):**
 
 | Gate | Project | One-line problem (draft) | Live link | Code link | Open flags |
 |---|---|---|---|---|---|
-| 1 | **The Lamjung Drop web** | A processed drinking-water factory in Lamjung had no web presence, and staff needed to record offline sales [PR 3.1] | lamjung-drop.aayushthapaa213.workers.dev (200) [PR 3.1] | Private repo: no public link [PR 3.1] | **⚑ captain**: client, family business or own concept? [PR 5.5]. [SP] notes the old site says "own concept, not a client job". Check live site for placeholder contact details [PR 5.5] |
-| 2 | **BuildMyPC** | Generic PC builders assume US/EU stock and prices; in Nepal availability and prices vary by shop [PR 3.2] | buildmypc.aayushthapaa213.workers.dev (200) [PR 3.2] | Private [PR 3.2] | **⚑ captain**: how to describe the agent-crew build (2 days, 40 commits) [PR 5.4] |
+| 1 | **The Lamjung Drop web** | The Lamjung Drop, a real processed drinking-water business in Lamjung, had no web presence, and staff needed to record offline sales [PR 3.1]. Aayush built this site for it as practice; it was not commissioned [CAPQ 4] | lamjung-drop.aayushthapaa213.workers.dev (200) [PR 3.1] | Private repo: no public link [PR 3.1] | Relationship settled: a real local business; the site was built as practice, not as a client job, and the copy says so plainly [CAPQ 4]. **⚑ captain**: check the live site for placeholder contact details [PR 5.5] |
+| 2 | **BuildMyPC** | Generic PC builders assume US/EU stock and prices; in Nepal availability and prices vary by shop [PR 3.2] | buildmypc.aayushthapaa213.workers.dev (200) [PR 3.2] | Private [PR 3.2] | Agent-crew build (2 days, 40 commits) [PR 5.4] is described in the captain's wording [CAPQ 2] |
 | 3 | **ShopIt Nepal redesign** | A redesign concept of a Nepali grocery shop: storefront, API and admin [PR 3.3] | shopit-nepal-ach1.vercel.app (200); API timed out [PR 3.3] | Private [PR 3.3] | **⚑ captain**: present as self-initiated redesign; "Unofficial redesign concept · not affiliated" [SP; PR 5.6]. No crawled product photos on our site [PR 3.3] |
 | 4 | **IRD Coupon Checker** | Tells a user whether their IRD bill coupon has won in the Taxpayer Incentive Gift Program [PR 3.4] | ird-coupon-checker.aayushthapaa213.workers.dev (200) [PR 3.4] | Private [PR 3.4] | **⚑ captain**: comfortable showing it publicly [PR 5.10] |
-| 5 (optional) | **Face-recognition attendance** | Employees mark daily attendance by face; admins manage and export [PR 3.5] | None [PR 3.5] | Private [PR 3.5] | **⚑ captain**: no live demo or screenshots; never show the committed face images [PR 3.5]. Ship only with a clean recording, else drop to 4 gates |
 
-- **Smaller works (alcoves), one line each, honest labels [PR 4, 3.6, 3.8]:** The Lamjung Drops 2025 MERN store (the "how it began" piece), real-time chat app (tutorial-based **⚑ captain**), Himal Budget (three.js, private), and one grouped card "ML experiments (2025)": sentiment analysis 0.91 accuracy on its test split; MNIST *digit* recognition 99.33% on a validation split (repo name says letters; site says digits **⚑ captain**); ARIMA and LSTM on a public pageviews dataset; a content-based movie recommender; a YOLO training draft without results. Left out: README-only repos, Resume_Automation, practice repos [PR 4].
-- **Panel content per project** (fields; all values come from [PR] dossiers): problem, concept, Aayush's contribution (sole committer, commit count and dates, how AI agents were used, wording **⚑ captain**), implementation (stack), architecture (short diagram + text), interesting functionality, challenges, screenshots (none exist yet: Stage 4 must capture them from the live public pages, never admin data or face images [PR 5.7]), live link, code link or "Private repository" note.
+- **Smaller works (alcoves), one line each, honest labels [PR 4, 3.6, 3.8]:** The Lamjung Drops 2025 MERN store (the "how it began" piece), real-time chat app (tutorial-based **⚑ captain**), Himal Budget (three.js, private), and one grouped card "ML experiments (2025)": sentiment analysis 0.91 accuracy on its test split; MNIST *digit* recognition 99.33% on a validation split (repo name says letters; site says digits **⚑ captain**); ARIMA and LSTM on a public pageviews dataset; a YOLO training draft without results. Left out: README-only repos, Resume_Automation, practice repos [PR 4], and the recommender notebook [CAPQ 9].
+- **Panel content per project** (fields; all values come from [PR] dossiers): problem, concept, Aayush's contribution (sole committer, commit count and dates, how AI agents were used, in the captain's wording [CAPQ 2]), implementation (stack), architecture (short diagram + text), interesting functionality, challenges, screenshots (none exist yet: Stage 4 must capture them from the live public pages, never admin data [PR 5.7]), live link, code link or "Private repository" note.
 - **Primary interaction:** open a project from its gate (click, Enter, or the Projects quick menu).
 - **Seed:** key; rests in the keystone of the focused gate and enters it when a project opens.
 - **Transition:** past the alcoves, the stone gives way to cobalt scaffolding.
-- **Takeaway:** *recruiter*: live links that work, 4 to 5 real projects, clear "who did what". *Founder*: each one starts from a real local problem and ships. *Developer*: architecture, tests, trade-offs, and honest notes on AI assistance.
+- **Takeaway:** *recruiter*: live links that work, 4 real projects, clear "who did what". *Founder*: each one starts from a real local problem and ships. *Developer*: architecture, tests, trade-offs, and honest notes on AI assistance.
 
 ---
 
 ## 07 The Experimental Lab: The Scaffold
 
-- **Progress:** 0.77 (dwell 0.75 to 0.79)
-- **Purpose:** show, live, that Aayush builds working AI features. One feature, done properly.
-- **Place:** an open half-built chamber of cobalt frames around an organic core that is still forming.
-- **What the visitor sees:** a short intro plate and the portfolio assistant (INTERACTION-SPEC section 4). Nothing else: no mock demo tiles.
-- **What they learn:** the assistant answers questions about Aayush's projects, skills and background, grounded only in this site's content, and says when it does not know. A small "How this works" disclosure: a Cloudflare Worker calls a Claude model server-side; the key never reaches the browser; answers come only from the site's content file [TECH 3.6] (`.firstmate/reports/scout-tech.md`). (Implementation facts become true when built; the copy ships only after they are.)
-- **Primary interaction:** ask a question (typed), or tap one of 3 suggested questions.
-- **Seed:** the core; its pulse reflects real assistant activity only.
+- **Progress:** 0.77 (dwell 0.75 to 0.79). Two sub-stops inside the dwell, held in the Lab place definition like the 06 gates: the Logbook at 0.76, the Growth bench at 0.78.
+- **Purpose:** show, with things that actually work, how Aayush builds: the agent-crew workflow behind this very site, and creative coding. No AI model runs here and nothing pretends to be one [CAPQ 6]; the assistant is deferred (BLUEPRINT section 7).
+- **Place:** an open half-built chamber of cobalt frames around an organic core that is still forming. Five frames on the left hold the Logbook's five stages; the core on the right is where the Growth bench grows.
+- **What the visitor sees:** a short intro plate and two experiments (INTERACTION-SPEC section 4). Nothing else: no mock demo tiles, no chat box.
+  1. **The Logbook: how this site is being built.** One real task from this portfolio's build, followed through its five stages: brief, review, dispatch, verify, land. Each stage shows a short verbatim excerpt of the real artefact (sanitised: no email addresses, keys, local paths or private repo names) and, where one exists, a link to the public commit on GitHub. Static text: no simulated chat, no "typing agent".
+  2. **The Growth bench: grow a causeway.** The visitor tunes four parameters (seed, branching, reach, unfinished share) and watches a scaffold structure grow out of the red seed. The generator is deterministic, so a "Copy link" shares the exact result.
+- **What they learn:** how Aayush works with agents, shown through the real record rather than claimed: "I design and spec the product, direct AI agent crews to build it, and review and own every decision." [CAPQ 2]. And that the world they are walking through is built from rules Aayush wrote, which they can play with.
+- **Intro plate (draft):** "Two working pieces from the bench. The first is the real log of how this site gets built. The second is the rule that builds its scaffolding: change it and watch." The Growth bench copy says "the same rule as the Causeway's scaffolding" only once the build uses it there (BLUEPRINT section 2.2); until then: "a rule like the one that builds this world".
+- **⚑ captain:** approves the exact Logbook excerpt before it ships. It describes the captain's own working process. The first mate exports it (never raw `.firstmate/` files) and checks it for email addresses, keys, local paths and private repo names.
+- **Primary interaction:** step through the Logbook stages (Previous / Next, or pick a stage); change a Growth bench parameter or press "New seed".
+- **Seed:** the core. It is the origin the Growth bench grows from, and it steps to the open Logbook frame. See CREATIVE-DIRECTION section 5.
 - **Transition:** past the Scaffold the Causeway thins and the fog opens toward a horizon.
-- **Takeaway:** *recruiter*: a working AI feature, not a claim. *Founder*: product sense (useful, bounded, safe). *Developer*: grounded retrieval, server-side keys, rate limits, real error states.
+- **Takeaway:** *recruiter*: the agentic way of working, proved by a real record. *Founder*: a process that ships with review at every step. *Developer*: real artefacts with commit links, and a deterministic procedural generator to poke at.
 
 ---
 

@@ -2,7 +2,7 @@
 
 Status: draft for first-mate review, 2026-12-07. It becomes `ARCHITECTURE.md` after approval. That file is protected, so this one does not create it.
 Inputs: `VISION.md`, `.firstmate/MISSION.md`, `scout-tech.md` (main input), `scout-profile.md`, `scout-projects.md`, `scout-visual-refs.md` (feasibility tiers).
-Fixed by the first mate: Biome A "Fogbound Causeway" (linear, left to right; the page scrolls vertically while the camera travels horizontally), no postprocessing in the baseline, no voice in v1, a Cloudflare Worker for AI.
+Fixed by the first mate: Biome A "Fogbound Causeway" (linear, left to right; the page scrolls vertically while the camera travels horizontally), no postprocessing in the baseline, no voice in v1, a Cloudflare Worker for AI. Since then the AI assistant is **deferred** (captain decision Q6, 2026-12-07): v1 has no AI feature, no API key and no backend, and the Lab is two static experiments (§7 note, INTERACTION-SPEC §4).
 Where this was written: the Herdr worktree `C:\Users\Lenovo\.herdr\worktrees\Aayush-Portfolio\fm-stage3-blueprint` on branch `fm/stage3-blueprint`, off `main`. The first mate's dispatch created it. Stage 4 crewmates get their own worktrees the same way.
 
 Sections marked **(shallow)** are outlines only. They need a fuller pass before the stage that uses them.
@@ -28,8 +28,8 @@ Every version is exact-pinned (no `^`) and the lockfile is committed. Versions c
 | zod | 4.x (exact at install) | dev only | Content and layout validation in scripts and tests. Not shipped to the browser (§3.3, §6.4). |
 | vitest / @playwright/test / @axe-core/playwright | exact at install | dev | QA (§10). |
 | @gltf-transform/cli / meshoptimizer | 4.5.1 / 1.3.0 | dev | Offline asset pipeline (§5). |
-| wrangler | 4.171.0 | dev | Cloudflare dev and deploy. |
-| @anthropic-ai/sdk | 1.17.0 | worker only | Never in the browser bundle. |
+| wrangler | 4.171.0 | dev | Cloudflare deploy (static assets only in v1). |
+| @anthropic-ai/sdk | 1.17.0 | **deferred** | Not installed in v1 (§7 deferred, captain decision Q6). If the assistant returns: worker only, never in the browser bundle. |
 | gsap | 3.15.1 | **not in v1 baseline** | Optional. Only if the Chapter 01 intro timeline needs it, lazy-loaded with the intro, after checking the licence text. Native scroll needs nothing from it. |
 | Rejected | | | drei `ScrollControls`, lenis, detect-gpu (§4.1), @react-three/postprocessing (no post in baseline), @react-three/a11y, leva, vite-plugin-pwa. |
 
@@ -53,7 +53,7 @@ Spike (Vite 8.4.1 production build; react, react-dom, zustand, R3F `Canvas` + on
 
 What follows:
 - An eager canvas **breaks the 250 KB initial budget** before any app code. The architecture must keep three/R3F out of the initial chunk: the shell renders the semantic document first, then `React.lazy` loads `src/world` after first paint (§4.3). This is a hard rule, enforced by the CI size check (§9).
-- Total so far is about 313 KB, which leaves about **137 KB gzip** under the 450 KB total for all app code, places, drei helpers and the assistant UI. That is enough only if places stay procedural and drei imports stay named. Three is about 230 KB of the 243 and R3F pulls it whole, so tree-shaking three is not a lever.
+- Total so far is about 313 KB, which leaves about **137 KB gzip** under the 450 KB total for all app code, places, drei helpers and the Lab experiments (planned at about 19 KB gzip, INTERACTION-SPEC §4). That is enough only if places stay procedural and drei imports stay named. Three is about 230 KB of the 243 and R3F pulls it whole, so tree-shaking three is not a lever.
 - Budgets (CI-enforced): initial JS ≤ 250 KB gzip (target ≤ 120 KB), total JS after the world and the first two chapters load ≤ 450 KB gzip.
 
 ---
@@ -68,16 +68,16 @@ src/
   scroll/       world-layout contract, progress driver, scroll math, chapter navigation, hash/history
   animation/    easing, damping, reduced-motion gate, intro timeline (number-level, no three)
   ui/           all DOM: document sections, anchored stage, rail, quick menu, panels, lite toggle
-  lab/          AI assistant client (UI + fetch/SSE), lazy
+  lab/          Lab experiments: Logbook UI, Growth bench controls + pure generator; lazy; no network, no AI client
   world/        everything three/R3F, lazy chunk
     scene/      Canvas, renderer config, frameloop, tiers, context loss, chapter mount window, disposal
     camera/     path builder, camera rig, anchor projection
     environment/ fog, sky dome, causeway ground, lights, shared materials, instanced blades, dust
     places/     one folder per chapter place (01-beginning ... 09-connect)
     seed/       the red seed motif and its per-chapter states
-shared/         types shared by browser and worker (assistant contract)
-worker/         Cloudflare Worker: static assets + /api/assistant, limiter DOs, knowledge
-scripts/        build-knowledge, optimize-assets, check-bundle-size, validate-content
+shared/         deferred with §7 (assistant contract); not created in v1
+worker/         deferred with §7; v1 deploys static assets only (wrangler.jsonc assets config, no worker code)
+scripts/        optimize-assets, check-bundle-size, validate-content (build-knowledge deferred with §7)
 docs/           creative/design/experience (stage 2), architecture (this)
 ```
 
@@ -90,17 +90,18 @@ content   -> (nothing)
 state     -> (nothing; zustand only)
 scroll    -> state, content(types only)
 animation -> state
-ui        -> state, content, scroll, animation, shared
-lab       -> ui(primitives), state, content(types), shared
-world/*   -> state, content, scroll, animation, three, R3F, drei
+ui        -> state, content, scroll, animation
+lab       -> ui(primitives), state, content
+world/*   -> state, content, scroll, animation, three, R3F, drei, lab/grow/generate (pure TS only)
 app       -> everything (lazy-imports world and lab)
-worker    -> shared, generated knowledge JSON; never src/
+worker    -> (deferred with §7)
 ```
 
 - **content and scroll know nothing about three or React-three.** They are pure TS, unit-testable in Node.
 - **ui never imports world.** The DOM learns where to put anchored text from `state/anchorStore` (plain numbers written by `world/camera`), so the DOM works the same when the world never loads (lite, no WebGL).
 - **world reads scroll progress from one store** (`state/progressStore`) through `getState()` inside `useFrame` (no React re-render per scroll event).
 - Places do not import each other. Shared look lives in `environment/`.
+- **The Growth bench generator is pure TS** (`lab/grow/generate.ts`: no React, no three), so the Lab place and the environment's scaffolding can import it. Nothing else in `lab/` is importable from `world/`. Bench parameters go through `state/labStore`, written by the controls and read by the world, the same pattern as `progressStore`.
 
 ### 2.2 Module responsibilities and public interfaces
 
@@ -169,12 +170,15 @@ export interface IntroTimeline { duration: number; sample(t: number): IntroFrame
 - `<ProjectPanel slug>`: project detail dialog with a deep link.
 - `<LiteToggle>`, `<SkipIntro>`, `<LoadingVeil>` (real progress from the lazy chunks and `useProgress`), `<WorldNotice>` (context lost, retry).
 
-**`src/lab/`**: lazy, loaded when the visitor opens the assistant.
+**`src/lab/`**: lazy, loaded when chapter 07 enters the place window or its section takes focus. Two experiments, no network calls (INTERACTION-SPEC §4).
 ```ts
-export function useAssistant(): { messages: ChatTurn[]; status: AssistantStatus; send(text: string): void; reset(): void };
-export async function checkHealth(): Promise<HealthResult>;  // hides the entry point if not ok
-export function streamAssistant(req: AssistantRequest, on: (e: AssistantEvent) => void, signal: AbortSignal): Promise<void>;
+export function Logbook(props: { log: LabLogbook }): JSX.Element;    // DOM only; data from content via selectPublic
+export function GrowthBench(): JSX.Element;                           // controls; writes state/labStore; draws the SVG view in document mode
+export interface GrowParams { seed: number; branching: number; reach: number; unfinished: number }
+export function generate(p: GrowParams, cap: number): Segment[];     // lab/grow/generate.ts: pure, deterministic, < 2 ms at the cap
+export function parseGrowParam(s: string | null): GrowParams | null; // `?grow=` parsing; null -> defaults + notice
 ```
+The 3D view is `world/places/07-lab/GrowView` (one `InstancedMesh`; reads `labStore`, calls `generate`). Scaffolding in `world/environment` should use the same `generate`, so the Lab's claim about it is true (NARRATIVE 07).
 
 **`src/world/scene/`**
 ```tsx
@@ -208,7 +212,7 @@ export interface PlaceDefinition {
 
 **`src/world/seed/`**: `<Seed/>` reads `chapterIndex` and `local` and renders the seed state that `docs/creative/CREATIVE-DIRECTION.md` defines for that chapter. At most one point light. Emissive plus a small sprite, no bloom.
 
-**`shared/assistant.ts`**: request, response and event types (§7.1), imported by `src/lab` and `worker/`.
+**`shared/`, `worker/`**: deferred with §7 (captain decision Q6). Not created in v1.
 
 **`worker/`**: `index.ts` (router: `/api/assistant`, `/api/assistant/health`, static assets fallthrough), `assistant.ts`, `limiter.ts` (Durable Objects), `turnstile.ts`, `session.ts` (HMAC cookie), `generated/knowledge.json` (build output, committed only as a build artefact in CI, not by hand).
 
@@ -237,7 +241,7 @@ File: `docs/experience/world-layout.json`. **The stage2-creative crewmate owns t
 
 Fields (same text as in the stage2-creative brief): `{chapters:[{id,slug,anchor,progress,dwellStart,dwellEnd}]}`.
 - `id`: `"01"`..`"09"`. `slug`: section id stem. `anchor`: the URL hash, always `"#" + slug` (stage2 owns this meaning; reconciled at merge 2026-12-07). The world place anchor that a chapter's main text block hangs on is `placeAnchor`, an optional per-chapter field defaulting to `"<slug>.main"` (a key in that place's `anchors`).
-- Chapter 06 gate sub-stops (0.52/0.56/0.60/0.64/0.67) and the alcove stop (0.69) are not in the JSON; they live in the projects place definition, taken from docs/experience/IA-AND-NAVIGATION.md section 2.
+- Chapter 06 gate sub-stops (0.53/0.57/0.61/0.65, four gateways) and the alcove stop (0.68) are not in the JSON; they live in the projects place definition, taken from docs/experience/IA-AND-NAVIGATION.md section 2. Chapter 07's two Lab sub-stops (0.76, 0.78) work the same way.
 - `progress`: the chapter's dwell centre on 0..1. `dwellStart`/`dwellEnd`: the flat window where the camera holds still and text is readable.
 - Optional top-level `totalLength` (vh units, default 1260). Optional per-chapter `introSeconds` for 01.
 
@@ -341,7 +345,7 @@ Frame budget per rendered frame (main thread, on the low-end targets): scroll dr
 1. HTML + critical CSS + fonts (`font-display: swap`; subset woff2 for Space Grotesk, the chosen body face and IBM Plex Mono, ≤ 120 KB total) → the document layout is readable at once.
 2. Shell JS (≤ 120 KB target): stores, scroll driver, ui, tier detection.
 3. After first paint, if tier ≥ 1: `import('./world')` (243 KB measured + places). `LoadingVeil` shows real progress. Content stays readable underneath in document layout until the world reports ready, then `data-layout` switches to `world` at the current chapter, without moving the reading position.
-4. Places load per chapter window (§5.3). The assistant (`src/lab`) and Turnstile load only when the visitor opens the assistant.
+4. Places load per chapter window (§5.3). The Lab chunk (`src/lab`) loads when chapter 07 enters the place window or its section takes focus.
 
 ### 4.4 Reduced motion and lite mode
 
@@ -572,7 +576,9 @@ Note: in this example `aiAssistance` is unverified, so `selectPublic()` would ho
 
 ---
 
-## 7. AI assistant (Chapter 07 Lab)
+## 7. AI assistant (Chapter 07 Lab): deferred
+
+> **Deferred: captain decision Q6, 2026-12-07.** No AI assistant in v1: no API key, no Anthropic cost, no `/api` routes, no worker code. The v1 Lab is two static experiments (INTERACTION-SPEC §4; tasks in STAGE4-SLICE §6). This section stays as written, as the plan if the captain brings the assistant back; nothing in it is built or deployed in v1.
 
 Model ids and prices re-checked with the claude-api skill this session (its table is cached 2026-11-03, same as the scout's, so they are not newer evidence). Re-verify with the Models API and the pricing page before launch.
 
@@ -653,23 +659,23 @@ Secrets: `wrangler secret put ANTHROPIC_API_KEY`, `TURNSTILE_SECRET_KEY`, `SESSI
 - World chunk fails to load → stay in document layout, show "3D world couldn't load. Retry" (one retry, then hidden).
 - Place fails → that place's error boundary renders nothing in 3D, and its section shows in document style inside the stage.
 - WebGL context lost → document layout at the same chapter, with a notice and a "Restore 3D" button (re-mount the Canvas once).
-- Assistant: §7.1 table. No fake replies in any state.
+- Lab: the state tables in INTERACTION-SPEC §4. No fake activity in any state. (The assistant's §7.1 table is deferred with §7.)
 - Contact is never more than one action away: the Quick menu button (always in the first three tab stops and fixed on screen) opens Contact links directly, in every mode.
 
 ---
 
 ## 9. Build, deploy, CI (shallow)
 
-- **Hosting:** one Cloudflare Worker with Static Assets (`dist/`) plus the `/api/assistant` routes and the DO classes. Deploy to the **`*.workers.dev` URL first** (or a subdomain only after approval). **No DNS changes of any kind**, and nothing on the apex `aayush04.com.np`, until the captain approves (zone owner and current host are still open questions).
-- **Environments:** `.env` (Vite: `VITE_TURNSTILE_SITE_KEY`, `VITE_SHOW_UNVERIFIED` dev only), `.dev.vars` (worker secrets, dev), `wrangler.jsonc` `env.preview` and `env.production`. `.env*` and `.dev.vars` are gitignored except `*.example`.
-- **CI (GitHub Actions, on PR and main):** `npm ci` → `tsc --noEmit` → `eslint` (incl. import-boundary rules) → `vitest run` → `validate-content` + `build-knowledge` → `vite build` → **bundle-size check** (`scripts/check-bundle-size`: gzip each chunk; initial chunk graph ≤ 250 KB, total ≤ 450 KB; fails the build) → Playwright smoke + axe on `vite preview` (Chromium; WebKit nightly) → secret grep on `dist/`. Deploy job is manual (`workflow_dispatch`) with `CLOUDFLARE_API_TOKEN` in GitHub secrets, and runs only after the first mate approves.
+- **Hosting:** one Cloudflare Worker with Static Assets (`dist/`) only: no `/api` routes, no Durable Objects, no secrets in v1 (§7 deferred). Deploy to the **`*.workers.dev` URL first** (or a subdomain only after approval). **No DNS changes of any kind**, and nothing on the apex `aayush04.com.np`, until the captain approves (zone owner and current host are still open questions).
+- **Environments:** `.env` (Vite: `VITE_SHOW_UNVERIFIED` dev only), `wrangler.jsonc` `env.preview` and `env.production`. `.env*` and `.dev.vars` are gitignored except `*.example`.
+- **CI (GitHub Actions, on PR and main):** `npm ci` → `tsc --noEmit` → `eslint` (incl. import-boundary rules) → `vitest run` → `validate-content` → `vite build` → **bundle-size check** (`scripts/check-bundle-size`: gzip each chunk; initial chunk graph ≤ 250 KB, total ≤ 450 KB; fails the build) → Playwright smoke + axe on `vite preview` (Chromium; WebKit nightly) → secret grep on `dist/`. Deploy job is manual (`workflow_dispatch`) with `CLOUDFLARE_API_TOKEN` in GitHub secrets, and runs only after the first mate approves.
 - Protected files (`package.json`, lockfile, vite config) are created once in Stage 4 task T1 and change only with first-mate approval after that.
 
 ---
 
 ## 10. Testing and QA (shallow)
 
-- **Unit (vitest, Node):** `scroll/math` (progress ↔ scroll, dwell holds `u` constant, travel monotonic, chapter location at window edges, resize keeps progress); `scroll/layout` validation (placeholder passes; overlaps, wrong count and unknown slugs fail; the committed `world-layout.json` passes); content schema + `selectPublic` (unverified dropped; no `experience`/`certifications` keys; private repo has no url); worker request validation, limiter windows, `[[id]]` link filtering, refusal mapping (SDK mocked).
+- **Unit (vitest, Node):** `scroll/math` (progress ↔ scroll, dwell holds `u` constant, travel monotonic, chapter location at window edges, resize keeps progress); `scroll/layout` validation (placeholder passes; overlaps, wrong count and unknown slugs fail; the committed `world-layout.json` passes); content schema + `selectPublic` (unverified dropped; no `experience`/`certifications` keys; private repo has no url); Lab: `generate` determinism (same params, same segments) and tier cap, `parseGrowParam` (valid and invalid), Logbook hidden while unverified. Worker tests are deferred with §7.
 - **Playwright smoke:** load `/` and every `/#slug` (lands on the right chapter, no fly-through: camera pose equals the dwell pose on first frame via a `window.__uu` debug hook in test builds); PageDown/Space/Home/End move between dwells; back button returns to the previous chapter after rail navigation; Tab order starts Skip → Menu → Contact; **contact reachable in one action** from every chapter and in every mode (one click/Enter on Quick menu shows email + GitHub links); **lite/no-WebGL route**: `?lite=1` and a context launched with WebGL disabled (`--disable-gpu --disable-webgl`) both render all sections in document layout; reduced-motion emulation skips the intro and cuts between chapters.
 - **Accessibility:** `@axe-core/playwright` on `/` in both layouts and with a project panel open. Zero serious/critical violations is the gate. Manual NVDA pass per stage.
 - **Performance:** Lighthouse CI (mobile preset) on the document layout (≥ 90 perf, ≥ 95 a11y) and on the world route (report only). Manual run on a low-end device or Chrome 4× CPU / mid-tier GPU throttle: tier 1 holds ≥ 30 fps through 01 → 06. `renderer.info` draw-call and memory checks against §4.2.
@@ -686,10 +692,10 @@ Secrets: `wrangler secret put ANTHROPIC_API_KEY`, `TURNSTILE_SECRET_KEY`, `SESSI
 | 3 | "Page over a backdrop" drift | Text anchored to places, dwell lock, opacity tied to dwell, review rule §3.5 per chapter | Stage 4 (DomStage pattern proven on 3 places); reviewed each later chapter |
 | 4 | Scroll feel / iOS Safari URL bar, momentum | Native scroll, `lvh` stage, cached viewport height, dwell windows, chapter menu as an escape | Stage 4 (real iOS check in T10) |
 | 5 | Accessibility and WebGL failure | One semantic DOM, document layout fallback, focus-follows-content, axe gate, context-loss path | Stage 4 (axe + lite route tests green) |
-| 6 | AI abuse and cost | Origin + Turnstile + per-IP DO + global budget DO + kill switch + Console spend cap; Haiku 5.5 default | Stage 5 (worker built and load-tested); DO free limits **verified** this session |
+| 6 | AI abuse and cost | **Deferred with §7** (captain decision Q6, 2026-12-07): no AI and no API in v1, so no exposure. If revived: origin + Turnstile + per-IP DO + global budget DO + kill switch + Console spend cap; Haiku 5.5 default | n/a in v1 |
 | 7 | Dependency churn (TS 7, R3F `<19.4`, three) | Exact pins, lockfile, TS 6.0.3 (typescript-eslint peer); one tooling smoke before features | **Retired for TS now** (spike evidence §1.1); tooling smoke in Stage 4 T1 |
 | 8 | Assets and licences | Procedural first, `ASSETS.md`, self-hosted OFL fonts, self-hosted KTX2 transcoder; GSAP only after licence check | Stage 5/6 asset pass |
 | 9 | World-layout contract drift between stage2 and this module | Fixed schema §3.2, runtime validation, CI test on the committed file, placeholder fallback | When stage2's `world-layout.json` passes the validator (merge of both branches) |
-| 10 | Honesty of project content (AI-assisted work, private repos, unclear client relationship, a public repo with a committed API key) | `verified` gates, required `aiAssistance`, `captainChecks`, no repo links for private repos, no experience/certification fields | Captain answers to scout-projects "Needs captain"; before Stage 6 content lock |
-| 11 | Rate Limiting binding free availability unknown | Not relied on; DO limiter is the primary layer | n/a (avoided) |
+| 10 | Honesty of project content (AI-assisted work, private repos, the Lamjung Drop relationship (settled by captain decision Q4: a real business, site built as practice), a public repo with a committed API key) | `verified` gates, required `aiAssistance`, `captainChecks`, no repo links for private repos, no experience/certification fields | Captain answers to scout-projects "Needs captain"; before Stage 6 content lock |
+| 11 | Rate Limiting binding free availability unknown | **Deferred with §7**: only relevant to the assistant | n/a in v1 |
 | 12 | Domain and DNS ownership unknown | workers.dev only; no DNS changes until the captain approves | Captain decision before launch |
