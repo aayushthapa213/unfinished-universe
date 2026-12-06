@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="en" data-lavish-annotate="off">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Unfinished Universe — Plan review (Stages 1–3)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{--void:#080B12;--mid:#17243B;--cobalt:#315CFF;--cobalt200:#A4B5F2;--red:#E5483B;--white:#F1F0EA;--muted:#B9BBC2;--line:rgba(241,240,234,.12);--panel:rgba(23,36,59,.55)}
+*{box-sizing:border-box}
+html{background:var(--void);color:var(--white);font:16px/1.6 Inter,system-ui,sans-serif;-webkit-text-size-adjust:100%}
+body{margin:0;background:radial-gradient(120% 60% at 50% -10%,#17243B 0%,var(--void) 60%) no-repeat}
+main{max-width:760px;margin:0 auto;padding:28px 18px 80px}
+h1,h2,h3{font-family:"Space Grotesk",sans-serif;font-weight:600;line-height:1.2;margin:0}
+h1{font-size:clamp(28px,7vw,44px);letter-spacing:-.01em}
+h2{font-size:22px;margin:48px 0 14px;padding-top:18px;border-top:1px solid var(--line)}
+h3{font-size:17px;margin:22px 0 8px}
+p{margin:0 0 12px}
+a{color:var(--cobalt200)}
+.mono,.tag{font-family:"IBM Plex Mono",monospace;font-size:12.5px;letter-spacing:.04em;color:var(--muted)}
+.seed{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--red);box-shadow:0 0 10px var(--red);vertical-align:middle;margin-right:8px}
+.lede{color:var(--muted);font-size:17px;margin-top:10px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px;margin:12px 0}
+.status{display:grid;gap:8px;margin-top:20px}
+.status div{display:flex;gap:10px;align-items:baseline}
+.ok{color:#7FD1A3;font-family:"IBM Plex Mono",monospace;font-size:12px}
+.next{color:var(--cobalt200);font-family:"IBM Plex Mono",monospace;font-size:12px}
+ul{padding-left:20px;margin:6px 0 12px}li{margin:4px 0}
+.causeway{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:8px -18px;padding:0 18px 8px}
+.track{display:flex;gap:10px;min-width:max-content;position:relative;padding-top:18px}
+.track:before{content:"";position:absolute;left:0;right:0;top:7px;height:2px;background:linear-gradient(90deg,transparent,var(--cobalt) 6%,var(--cobalt) 94%,transparent);opacity:.5}
+.place{width:168px;flex:none;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px;position:relative}
+.place:before{content:"";position:absolute;top:-15px;left:14px;width:8px;height:8px;border-radius:50%;background:var(--cobalt200)}
+.place.wide{width:220px}
+.place .n{font-family:"IBM Plex Mono",monospace;font-size:11px;color:var(--muted)}
+.place b{display:block;font-family:"Space Grotesk";font-size:15px;margin:2px 0 4px}
+.place p{font-size:13px;color:var(--muted);margin:0}
+.place .s{font-size:12px;color:var(--white);margin-top:8px}
+.place .s i{color:var(--red);font-style:normal}
+.swatches{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px}
+.sw{border:1px solid var(--line);border-radius:10px;overflow:hidden;font-size:12px}
+.sw div{height:52px}.sw span{display:block;padding:8px;font-family:"IBM Plex Mono",monospace}
+table{width:100%;border-collapse:collapse;font-size:14px}
+td,th{padding:7px 6px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{font-family:"IBM Plex Mono",monospace;font-size:11.5px;color:var(--muted);font-weight:400}
+.tablewrap{overflow-x:auto}
+.bar{height:10px;border-radius:5px;background:var(--mid);overflow:hidden;display:flex;margin:6px 0 2px}
+.bar span{display:block;height:100%}
+form{margin:0}
+fieldset{border:1px solid var(--line);border-radius:12px;padding:14px 14px 16px;margin:14px 0;background:var(--panel)}
+legend{font-family:"Space Grotesk";font-weight:600;font-size:16px;padding:0 6px}
+.q-why{font-size:14px;color:var(--muted);margin:2px 0 10px}
+label.opt{display:flex;gap:10px;align-items:flex-start;padding:10px;border:1px solid var(--line);border-radius:10px;margin:8px 0;min-height:44px;cursor:pointer}
+label.opt:has(input:checked){border-color:var(--cobalt200);background:rgba(49,92,255,.12)}
+label.opt input{margin-top:4px;accent-color:var(--cobalt);width:18px;height:18px;flex:none}
+label.opt small{display:block;color:var(--muted);font-size:13px}
+.rec{font-family:"IBM Plex Mono",monospace;font-size:10.5px;color:var(--cobalt200);border:1px solid var(--cobalt200);border-radius:4px;padding:0 4px;margin-left:6px}
+textarea,input[type=text]{width:100%;background:var(--void);color:var(--white);border:1px solid var(--line);border-radius:8px;padding:10px;font:inherit;font-size:15px}
+textarea:focus,input:focus,button:focus{outline:2px solid var(--cobalt200);outline-offset:2px}
+.send{position:sticky;bottom:0;background:linear-gradient(transparent,var(--void) 30%);padding:24px 0 14px;margin-top:20px}
+.send button{width:100%;min-height:52px;border:0;border-radius:10px;background:var(--white);color:var(--void);font:600 16px "Space Grotesk",sans-serif;cursor:pointer}
+[data-lavish-copy-all-status]{display:block;text-align:center;margin-top:8px;font-size:14px;color:#7FD1A3}
+[data-lavish-copy-all-manual]{width:100%;margin-top:10px}
+.note{font-size:13.5px;color:var(--muted)}
+</style>
+</head>
+<body>
+<main>
+<p class="mono"><span class="seed"></span>THE UNFINISHED UNIVERSE · PLAN REVIEW · 2026-12-07</p>
+<h1>The plan is ready for your review</h1>
+<p class="lede">Research, creative direction and the technical blueprint are done and checked. Read the summary, answer the questions at the bottom, then tap <b>Copy all answers</b> and paste them into our chat.</p>
+
+<div class="status card">
+  <div><span class="ok">DONE</span><span>Stage 1: research on you, your projects, your visual references and the tech stack</span></div>
+  <div><span class="ok">DONE</span><span>Stage 2: creative direction, design system, story, world map, navigation</span></div>
+  <div><span class="ok">DONE</span><span>Stage 3: technical blueprint and the plan for the first prototype</span></div>
+  <div><span class="next">NEXT</span><span>Stage 4: the prototype (chapters 01, 02 and one project), after your approval</span></div>
+</div>
+<p class="note">All of this is committed on <code>main</code> on this machine. It gets pushed to GitHub when you approve.</p>
+
+<h2>1 · What I found about you</h2>
+<div class="card">
+<h3 style="margin-top:0">Education (verified from your old site)</h3>
+<ul>
+<li>Manakamana English Boarding School, Lamjung, up to Grade 5</li>
+<li>Little Angels' School, Hattiban, Lalitpur: SEE (2016–2020)</li>
+<li>Sainik Awasiya Mahavidyalaya, Bhaktapur: +2 Science (2020–2022)</li>
+<li>BCA, Divya Gyan College, Putalisadak (2022 to now, final semester)</li>
+</ul>
+<p class="note">I found no certifications and no employment, so the site has no sections for either. LinkedIn blocked automated reading, so nothing from it is used yet.</p>
+<h3>Projects chosen as the main exhibits</h3>
+<ul>
+<li><b>BuildMyPC</b>: PC builder for Nepali shop stock and prices. Live on Cloudflare.</li>
+<li><b>The Lamjung Drop</b>: a web store. Live on Cloudflare.</li>
+<li><b>ShopIt Nepal redesign</b>: public repo, live on Vercel.</li>
+<li><b>IRD Coupon Checker</b>: live on Cloudflare.</li>
+<li>Optional: <b>face-recognition attendance</b> (no live demo).</li>
+<li>Smaller works shown in side alcoves: MERN Lamjung store, ScrubCo, realtime chat, Himal Budget, and the ML notebooks with honest labels (e.g. the handwritten classifier is MNIST digits).</li>
+</ul>
+</div>
+
+<h2>2 · The world: one long Causeway</h2>
+<p>The whole site is one place: a stone causeway suspended in a dark, fog-filled void, still being built. You scroll down, and the camera travels along it from left to right. Each chapter is a building on the path that shows its purpose by its shape. It is based on your reference images 12, 1 and 15, with organic, "grown" shapes from images 5, 3 and 6 used only at Discover, Projects and the Lab.</p>
+<p class="note">Swipe sideways through the nine places. The line at the bottom of each card is what the red seed does there.</p>
+<div class="causeway"><div class="track">
+<div class="place"><span class="n">01 · BEGINNING</span><b>The Still Point</b><p>Empty void. One red seed. The first stone blade rises from the fog. Your name appears. 11.5 s, skippable from frame 1.</p><div class="s"><i>●</i> born</div></div>
+<div class="place"><span class="n">02 · DISCOVER</span><b>The Listening Arch</b><p>One organic arch, ribbed like grown stone, framing the view down the path. Who you are and how you think.</p><div class="s"><i>●</i> settles, follows the pointer</div></div>
+<div class="place"><span class="n">03 · JOURNEY</span><b>The Stepstones</b><p>Four rising steps: Lamjung → Little Angels' → Sainik Awasiya → BCA. The last step is still in scaffolding.</p><div class="s"><i>●</i> guide, step to step</div></div>
+<div class="place"><span class="n">04 · CURIOSITY</span><b>The Lookout</b><p>A platform jutting out under a huge thin ring far in the fog: AI, agents, space, film, nature.</p><div class="s"><i>●</i> traces a fading thread</div></div>
+<div class="place"><span class="n">05 · BUILD</span><b>The Works</b><p>A workshop with stone pillars, one group per skill area, and what you can actually build with each.</p><div class="s"><i>●</i> spark over the chosen skill group</div></div>
+<div class="place wide"><span class="n">06 · PROJECTS</span><b>The Gateways</b><p>A long colonnade of gates grown from one sculpted mass. Each gate opens a full project panel: problem, approach, your role, architecture, challenges, links. Smaller works in alcoves.</p><div class="s"><i>●</i> the key in the focused gate</div></div>
+<div class="place"><span class="n">07 · LAB</span><b>The Scaffold</b><p>A half-built chamber around a forming core. Home of the working AI assistant that answers questions about your work.</p><div class="s"><i>●</i> core, pulses only while answering</div></div>
+<div class="place"><span class="n">08 · BEYOND</span><b>The Far Edge</b><p>The path stops at a cliff. The fog parts to a cobalt dawn line. Philosophy, the village, the future: shown as "forming", never as achieved.</p><div class="s"><i>●</i> a distant first star</div></div>
+<div class="place"><span class="n">09 · CONNECT</span><b>The Beacon</b><p>The last platform. The seed rests in a stone cradle and becomes the contact beacon. Email, GitHub, LinkedIn.</p><div class="s"><i>●</i> arrived, largest it gets</div></div>
+</div></div>
+<div class="card">
+<h3 style="margin-top:0">How "unfinished" shows</h3>
+<ul>
+<li><b>Complete</b> (solid stone): verified, shipped things.</li>
+<li><b>Scaffolding</b>: work in progress, like the BCA.</li>
+<li><b>Forming</b> (points still gathering): aspirations, never shown as achievements.</li>
+</ul>
+<h3>Always usable</h3>
+<ul>
+<li>A Contact button sits in the top bar in every mode, so it's one tap from anywhere.</li>
+<li>A chapter rail and quick menu jump anywhere. Deep links like <span class="mono">#projects/buildmypc</span> work.</li>
+<li>Normal page scrolling, with no hijacking. Keyboard works throughout.</li>
+<li>A lite mode with no 3D, reduced motion, and a full fallback if WebGL is missing.</li>
+</ul>
+</div>
+
+<h2>3 · Design system</h2>
+<div class="swatches">
+<div class="sw"><div style="background:#080B12;border-bottom:1px solid var(--line)"></div><span>Void Black<br>#080B12 · base</span></div>
+<div class="sw"><div style="background:#17243B"></div><span>Midnight<br>#17243B · depth</span></div>
+<div class="sw"><div style="background:#315CFF"></div><span>Cobalt<br>#315CFF · atmosphere</span></div>
+<div class="sw"><div style="background:#A4B5F2"></div><span>Cobalt 200<br>#A4B5F2 · links</span></div>
+<div class="sw"><div style="background:#E5483B"></div><span>Signal Red<br>#E5483B · seed only</span></div>
+<div class="sw"><div style="background:#F1F0EA"></div><span>Warm White<br>#F1F0EA · text</span></div>
+</div>
+<div class="card">
+<ul>
+<li><b>Contrast is computed, not guessed.</b> Warm White on Void is 17.2:1. Cobalt on Void is only 3.85:1, so Cobalt is used for large text and decoration only. Links use the lighter Cobalt 200 (9.8:1).</li>
+<li><b>Red is the seed's alone:</b> never text, never a surface, never an error colour, and at most 1–2 red things on screen.</li>
+<li><b>Type:</b> <span style="font-family:'Space Grotesk'">Space Grotesk</span> for headings, Inter for reading, <span class="mono">IBM Plex Mono</span> for labels and coordinates (like this page).</li>
+<li><b>No glow everywhere, no bloom, no neon, no sound in v1.</b></li>
+</ul>
+</div>
+
+<h2>4 · How it will be built</h2>
+<div class="card tablewrap">
+<table>
+<tr><th>Part</th><th>Choice</th></tr>
+<tr><td>App</td><td>React 19.3 + Vite 8 + TypeScript 6 (strict)</td></tr>
+<tr><td>3D</td><td>three.js 0.187 via React Three Fiber 9.8 + drei. Mostly procedural shapes; Blender only for a few hero pieces.</td></tr>
+<tr><td>Scroll</td><td>Native page scroll drives one progress value (0–1). The camera follows a spline and holds still while you read each chapter.</td></tr>
+<tr><td>Text</td><td>Real HTML, attached to places in the world, so it stays readable, searchable and accessible. The same content works with no 3D.</td></tr>
+<tr><td>Devices</td><td>4 quality tiers, tuned to a 2019 4 GB Android phone and an Intel UHD laptop (≥ 30 fps).</td></tr>
+<tr><td>AI assistant</td><td>Cloudflare Worker. It answers only from your verified content, with a daily rate limit, bot check and budget kill switch. Your key stays on the server. No voice in v1.</td></tr>
+<tr><td>Hosting</td><td>Cloudflare <span class="mono">workers.dev</span> first. Your domain aayush04.com.np only after you say so.</td></tr>
+</table>
+</div>
+<div class="card">
+<h3 style="margin-top:0">Download size, measured in a test build</h3>
+<p class="note">Page shell (React + state) loads first; the 3D world loads right after. The total budget is 450 KB gzipped.</p>
+<div class="bar"><span style="width:15.5%;background:var(--white)"></span><span style="width:54%;background:var(--cobalt)"></span></div>
+<p class="mono">70 KB shell · 243 KB 3D engine · ~137 KB left for the whole site's own code</p>
+<p class="note">Tight but workable, because the places are built from code rather than heavy models.</p>
+</div>
+
+<h2>5 · Next: the prototype (Stage 4)</h2>
+<p>A working slice that proves the whole idea before the full build: <b>01 Beginning → 02 Discover → the BuildMyPC gateway</b>, plus the chapter rail, quick menu with Contact, and the lite-mode switch. There are 18 acceptance checks and 11 tasks, run by crewmates in Herdr tabs that you can watch.</p>
+<div class="card tablewrap"><table>
+<tr><th>#</th><th>Task</th><th>Needs</th></tr>
+<tr><td>T1</td><td>Project tooling, tests, size check</td><td>—</td></tr>
+<tr><td>T2 · T3</td><td>Content data · scroll engine</td><td>T1</td></tr>
+<tr><td>T4</td><td>Page shell readable with no 3D at all</td><td>T2, T3</td></tr>
+<tr><td>T5 · T6</td><td>3D scene + camera · text pinned to places</td><td>T4</td></tr>
+<tr><td>T7</td><td>Fog, causeway, places 01/02/06, the seed</td><td>T5</td></tr>
+<tr><td>T8 · T9</td><td>Opening sequence · gateway → project panel</td><td>T7</td></tr>
+<tr><td>T10</td><td>QA: phones, accessibility, speed</td><td>all</td></tr>
+<tr><td>T11</td><td>AI assistant back end (mock, no key needed)</td><td>T2, in parallel</td></tr>
+</table></div>
+
+<h2>6 · Your answers</h2>
+<p class="note">Pick an option for each question. Anything you leave blank, I'll decide with the recommended choice. Then tap the button at the bottom.</p>
+
+<fieldset data-lavish-question="Q1 Approve the plan">
+<legend>Q1 · Approve the plan and start the prototype?</legend>
+<label class="opt"><input type="radio" name="Q1" value="Approve: push to GitHub and start Stage 4"><span>Approve<span class="rec">recommended</span><small>Push Stages 1–3 to GitHub and start the prototype.</small></span></label>
+<label class="opt"><input type="radio" name="Q1" value="Approve with changes (see note)"><span>Approve with changes<small>Write the changes in the box below.</small></span></label>
+<label class="opt"><input type="radio" name="Q1" value="Not yet: rethink (see note)"><span>Not yet<small>Something important is wrong. Tell me what.</small></span></label>
+<textarea name="Q1 note" rows="3" placeholder="Changes or comments (optional)"></textarea>
+</fieldset>
+
+<fieldset data-lavish-question="Q2 Describing AI-assisted development">
+<legend>Q2 · How should the site describe building with AI agents?</legend>
+<p class="q-why">Recent repos (BuildMyPC, The Lamjung Drop) were built with agent crews: AGENTS.md, CLAUDE.md, skills. I want to state it honestly in a way that also shows a skill.</p>
+<label class="opt"><input type="radio" name="Q2" value="Direct: I design, spec and direct AI agent crews; I review and own every decision"><span>Direct and confident<span class="rec">recommended</span><small>"I design and spec the product, direct AI agent crews to build it, and review and own every decision."</small></span></label>
+<label class="opt"><input type="radio" name="Q2" value="Light: mention AI tools in the stack only"><span>Light touch<small>List Claude Code etc. as tools; don't describe the workflow.</small></span></label>
+<label class="opt"><input type="radio" name="Q2" value="Custom wording (see note)"><span>My own wording<small>Write it below.</small></span></label>
+<textarea name="Q2 note" rows="2" placeholder="Your wording (optional)"></textarea>
+</fieldset>
+
+<fieldset data-lavish-question="Q3 Old-site tagline">
+<legend>Q3 · Keep your old site's line?</legend>
+<p class="q-why">"Agents write the first draft. I make the calls."</p>
+<label class="opt"><input type="radio" name="Q3" value="Keep it"><span>Keep it<span class="rec">recommended</span><small>Used in Discover as your working style.</small></span></label>
+<label class="opt"><input type="radio" name="Q3" value="Drop it"><span>Drop it</span></label>
+</fieldset>
+
+<fieldset data-lavish-question="Q4 The Lamjung Drop">
+<legend>Q4 · What is The Lamjung Drop to you?</legend>
+<label class="opt"><input type="radio" name="Q4" value="A real business I built it for (client or family)"><span>A real business I built it for<small>Client, family or friend's business.</small></span></label>
+<label class="opt"><input type="radio" name="Q4" value="My own business/idea"><span>My own business or idea</span></label>
+<label class="opt"><input type="radio" name="Q4" value="A concept/practice project"><span>A concept or practice project</span></label>
+<input type="text" name="Q4 note" placeholder="Anything to add (optional)">
+</fieldset>
+
+<fieldset data-lavish-question="Q5 Face-recognition attendance">
+<legend>Q5 · Include the face-recognition attendance project?</legend>
+<p class="q-why">It has no live demo, and the repo holds real face images that can never be shown.</p>
+<label class="opt"><input type="radio" name="Q5" value="Include: I will provide a clean screen recording"><span>Include it<small>You'll give me a clean screen recording without real faces.</small></span></label>
+<label class="opt"><input type="radio" name="Q5" value="Drop it, keep 4 gateways"><span>Drop it<span class="rec">recommended</span><small>Keep 4 strong gateways.</small></span></label>
+</fieldset>
+
+<fieldset data-lavish-question="Q6 AI assistant and cost">
+<legend>Q6 · The AI assistant in the Lab</legend>
+<p class="q-why">Fast model (Claude Haiku 5.5): about $6/month in the worst case, with a hard cap of 300 questions a day. A top model would cost about $225/month at the same cap. It needs an Anthropic Console account with an API key, and you set a spending limit there.</p>
+<label class="opt"><input type="radio" name="Q6" value="Yes, Haiku, cap about $5-10/month; I have or will create a Console account"><span>Yes, fast model, ~$5–10/month cap<span class="rec">recommended</span><small>You have (or will make) an Anthropic Console account.</small></span></label>
+<label class="opt"><input type="radio" name="Q6" value="Build it but keep it off until later"><span>Build it, switch it on later<small>Works in demo mode until you add a key.</small></span></label>
+<label class="opt"><input type="radio" name="Q6" value="No AI assistant"><span>No assistant</span></label>
+</fieldset>
+
+<fieldset data-lavish-question="Q7 Domain and hosting">
+<legend>Q7 · Who controls aayush04.com.np?</legend>
+<p class="q-why">It is on Cloudflare. Nothing changes until you say so; the new site starts on a free workers.dev address.</p>
+<label class="opt"><input type="radio" name="Q7" value="Me, my own Cloudflare account"><span>Me, on my own Cloudflare account</span></label>
+<label class="opt"><input type="radio" name="Q7" value="Someone else manages it"><span>Someone else manages it</span></label>
+<label class="opt"><input type="radio" name="Q7" value="Not sure"><span>Not sure</span></label>
+</fieldset>
+
+<fieldset data-lavish-question="Q8 LinkedIn and profile">
+<legend>Q8 · LinkedIn and anything I missed</legend>
+<p class="q-why">LinkedIn blocked automated reading. Paste your headline and anything from it you want on the site: courses, volunteering, awards (only things that are true and you're happy to show).</p>
+<textarea name="Q8 LinkedIn" rows="4" placeholder="Headline, about, courses, anything else"></textarea>
+</fieldset>
+
+<fieldset data-lavish-question="Q9 Exposed key">
+<legend>Q9 · An API key is committed in one of your public repos</legend>
+<p class="q-why">It's in the Movie Recommendation System repo (the movie-database key). Anyone can use it. Please create a new key and revoke the old one; I'll keep that repo's link out of the site until then.</p>
+<label class="opt"><input type="radio" name="Q9" value="I will rotate the key"><span>I'll rotate it</span></label>
+<label class="opt"><input type="radio" name="Q9" value="Leave that project off the site"><span>Leave that project off the site</span></label>
+</fieldset>
+
+<div class="send">
+  <button type="button" onclick="(async (btn) => {
+    const copyRun = btn._lavishCopyRun = (btn._lavishCopyRun || 0) + 1;
+    const qs = [...document.querySelectorAll('[data-lavish-question]')];
+    const status = btn.parentElement.querySelector('[data-lavish-copy-all-status]');
+    btn.parentElement.querySelector('[data-lavish-copy-all-manual]')?.remove();
+    const out = [];
+    for (const q of qs) {
+      const key = q.getAttribute('data-lavish-question')?.trim() || 'Question';
+      const lines = [];
+      for (const el of q.querySelectorAll('input, select, textarea')) {
+        if (el.matches(':disabled')) continue;
+        if (el.closest('[data-lavish-question]') !== q) continue;
+        const isChoice = el.matches('input[type=checkbox], input[type=radio]');
+        if (isChoice && !el.checked) continue;
+        const v = el.value.trim();
+        if (v) lines.push('  ' + (el.name || 'answer') + ': ' + v.split('\n').join('\n    '));
+      }
+      if (lines.length) out.push(key + ':\n' + lines.join('\n'));
+    }
+    const text = 'Plan review answers\n\n' + out.join('\n\n');
+    if (!out.length) { status.textContent = 'No answers to copy yet.'; return; }
+    status.textContent = '';
+    try {
+      if (typeof navigator.clipboard?.writeText !== 'function') throw new Error('no clipboard');
+      await navigator.clipboard.writeText(text);
+      if (copyRun !== btn._lavishCopyRun) return;
+      status.textContent = 'Answers copied. Paste them into the chat.';
+      return;
+    } catch {}
+    if (copyRun !== btn._lavishCopyRun) return;
+    const man = document.createElement('textarea');
+    man.value = text; man.readOnly = true;
+    man.rows = Math.min(12, Math.max(3, text.split('\n').length));
+    man.setAttribute('aria-label', 'Answers to copy manually');
+    man.dataset.lavishCopyAllManual = '';
+    btn.insertAdjacentElement('afterend', man);
+    man.focus(); man.select();
+    status.textContent = 'Clipboard unavailable. Copy the answers below manually.';
+  })(this)">Copy all answers</button>
+  <span data-lavish-copy-all-status role="status" aria-live="polite"></span>
+</div>
+<p class="note">Full documents: docs/creative, docs/design, docs/experience and docs/architecture in the repo, pushed after approval.</p>
+</main>
+</body>
+</html>
