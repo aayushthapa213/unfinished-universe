@@ -1,0 +1,13 @@
+{
+  "chapters": [
+    { "id": "01", "slug": "beginning", "anchor": "#beginning", "progress": 0.02, "dwellStart": 0.00, "dwellEnd": 0.04 },
+    { "id": "02", "slug": "discover",  "anchor": "#discover",  "progress": 0.12, "dwellStart": 0.10, "dwellEnd": 0.14 },
+    { "id": "03", "slug": "journey",   "anchor": "#journey",   "progress": 0.22, "dwellStart": 0.19, "dwellEnd": 0.25 },
+    { "id": "04", "slug": "curiosity", "anchor": "#curiosity", "progress": 0.32, "dwellStart": 0.30, "dwellEnd": 0.34 },
+    { "id": "05", "slug": "build",     "anchor": "#build",     "progress": 0.42, "dwellStart": 0.39, "dwellEnd": 0.45 },
+    { "id": "06", "slug": "projects",  "anchor": "#projects",  "progress": 0.60, "dwellStart": 0.50, "dwellEnd": 0.70 },
+    { "id": "07", "slug": "lab",       "anchor": "#lab",       "progress": 0.77, "dwellStart": 0.75, "dwellEnd": 0.79 },
+    { "id": "08", "slug": "beyond",    "anchor": "#beyond",    "progress": 0.87, "dwellStart": 0.85, "dwellEnd": 0.89 },
+    { "id": "09", "slug": "connect",   "anchor": "#connect",   "progress": 0.97, "dwellStart": 0.94, "dwellEnd": 1.00 }
+  ]
+}
