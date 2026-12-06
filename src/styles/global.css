@@ -1,0 +1,15 @@
+@import './tokens.css';
+
+*, *::before, *::after { box-sizing: border-box; }
+html { color-scheme: dark; }
+body {
+  margin: 0;
+  background: var(--bg-canvas);
+  color: var(--text-primary);
+  font-family: var(--font-body);
+  font-size: var(--text-body-size);
+  line-height: var(--text-body-leading);
+}
+:focus-visible { outline: var(--focus-ring); outline-offset: var(--focus-offset); }
+main { padding: var(--space-gutter); }
+h1 { font-family: var(--font-display); font-weight: var(--weight-medium); }
