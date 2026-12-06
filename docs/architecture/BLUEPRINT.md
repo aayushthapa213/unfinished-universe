@@ -230,20 +230,21 @@ File: `docs/experience/world-layout.json`. **The stage2-creative crewmate owns t
 ```json
 {
   "chapters": [
-    { "id": "01", "slug": "beginning", "anchor": "seed-void",       "progress": 0.03, "dwellStart": 0.00, "dwellEnd": 0.06 }
+    { "id": "01", "slug": "beginning", "anchor": "#beginning", "progress": 0.02, "dwellStart": 0.00, "dwellEnd": 0.04 }
   ]
 }
 ```
 
 Fields (same text as in the stage2-creative brief): `{chapters:[{id,slug,anchor,progress,dwellStart,dwellEnd}]}`.
-- `id`: `"01"`..`"09"`. `slug`: URL hash and section id stem (`#projects`). `anchor`: the world place anchor that the chapter's main text block hangs on (a key in that place's `anchors`). **If stage2 used `anchor` to mean the URL hash instead, reconcile at merge:** `slug` stays the hash, and this blueprint's meaning of `anchor` moves to `placeAnchor`.
+- `id`: `"01"`..`"09"`. `slug`: section id stem. `anchor`: the URL hash, always `"#" + slug` (stage2 owns this meaning; reconciled at merge 2026-12-07). The world place anchor that a chapter's main text block hangs on is `placeAnchor`, an optional per-chapter field defaulting to `"<slug>.main"` (a key in that place's `anchors`).
+- Chapter 06 gate sub-stops (0.52/0.56/0.60/0.64/0.67) and the alcove stop (0.69) are not in the JSON; they live in the projects place definition, taken from docs/experience/IA-AND-NAVIGATION.md section 2.
 - `progress`: the chapter's dwell centre on 0..1. `dwellStart`/`dwellEnd`: the flat window where the camera holds still and text is readable.
 - Optional top-level `totalLength` (vh units, default 1260). Optional per-chapter `introSeconds` for 01.
 
 Validation (`scroll/layout.ts`, hand-written, about 40 lines, so zod stays out of the browser bundle):
 1. Exactly 9 chapters, ids `01`..`09` in order, unique slugs matching `content.CHAPTERS`.
 2. `0 ≤ dwellStart ≤ progress ≤ dwellEnd ≤ 1` per chapter. Windows strictly increasing and non-overlapping (`dwellEnd[i] < dwellStart[i+1]`).
-3. Each `anchor` exists in the matching `PlaceDefinition.anchors` (checked in world, warns only).
+3. `anchor === "#" + slug`. Each `placeAnchor` exists in the matching `PlaceDefinition.anchors` (checked in world, warns only).
 
 On failure: dev and CI **throw** (a vitest test validates the committed file). Production logs once and uses `PLACEHOLDER_LAYOUT`, so a bad edit never blanks the site.
 
