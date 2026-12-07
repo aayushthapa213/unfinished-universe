@@ -8,7 +8,7 @@ export { LiteToggle } from './LiteToggle';
 export { LoadingVeil } from './LoadingVeil';
 export { ProjectPanel } from './ProjectPanel';
 export { QuickMenu } from './QuickMenu';
-export { SkipIntro } from './SkipIntro';
+export { Letterbox, ReplayIntro, SkipIntro } from './SkipIntro';
 export { TopBar } from './TopBar';
 export { WorldNotice } from './WorldNotice';
 export { navigateTo, openProject, closeProject, scrollToHash, useOpenProjectSlug, projectSlugFromHash } from './nav';

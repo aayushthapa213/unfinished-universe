@@ -2,6 +2,7 @@ import { CHAPTERS } from '../content';
 import { publicContent } from '../content/content';
 import { ChapterSection } from './ChapterSection';
 import { Contact } from './Contact';
+import { metaLine } from '../animation';
 import { openProject } from './nav';
 
 /** Lines for chapters whose places are not built yet. Not facts about Aayush. */
@@ -9,9 +10,10 @@ const PLACEHOLDER = 'This place is still being built.';
 const CONNECT_INVITE = 'Have a problem worth solving, or something you want built? Write to me.';
 
 function Beginning() {
-  const { tagline, workflow } = publicContent.profile;
+  const { tagline, workflow, status, location } = publicContent.profile;
   return (
     <>
+      <p className="meta-label intro-meta">{metaLine(status.text, location.text)}</p>
       <p className="lead">{tagline.text}</p>
       <p>{workflow.text}</p>
     </>

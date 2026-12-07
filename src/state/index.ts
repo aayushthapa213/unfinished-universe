@@ -6,3 +6,5 @@ export { anchorStore, createAnchorStore } from './anchorStore';
 export type { AnchorScreen, AnchorStore } from './anchorStore';
 export { seedStore, useSeed } from './seedStore';
 export type { SeedOverride, SeedPoint, SeedState } from './seedStore';
+export { introStore, useIntro } from './introStore';
+export type { IntroFrame, IntroState, Xyz } from './introStore';

@@ -215,6 +215,7 @@ test.describe('check 8: lite', () => {
     await page.addInitScript(() => {
       if (!sessionStorage.getItem('seeded')) {
         sessionStorage.setItem('seeded', '1');
+        sessionStorage.setItem('uu:intro', '1');
         localStorage.setItem('uu:mode', 'world');
       }
     });
@@ -233,7 +234,10 @@ test.describe('check 8: lite', () => {
   });
 
   test('?lite=1 overrides a saved 3D choice for that load only', async ({ page }) => {
-    await page.addInitScript(() => localStorage.setItem('uu:mode', 'world'));
+    await page.addInitScript(() => {
+    localStorage.setItem('uu:mode', 'world');
+    sessionStorage.setItem('uu:intro', '1'); // seen: the intro has its own spec
+  });
     await page.goto(LITE);
     await expect(page.locator('html')).toHaveAttribute('data-mode', 'document');
     await page.goto('/');

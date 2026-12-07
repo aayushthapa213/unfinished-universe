@@ -3,7 +3,7 @@ import { useEffect, useMemo, useRef } from 'react';
 import { BoxGeometry, MathUtils, PerspectiveCamera, TorusGeometry, Vector3 } from 'three';
 import type { BufferGeometry, Group, Mesh, PointLight, Sprite } from 'three';
 import { WORLD_LAYOUT } from '../../scroll';
-import { modeStore, progressStore, seedStore } from '../../state';
+import { introStore, modeStore, progressStore, seedStore } from '../../state';
 import { PALETTE, worldMaterials } from '../environment/materials';
 import { PLACES } from '../places';
 import type { Vec3 } from '../types';
@@ -57,6 +57,7 @@ export function Seed() {
       state: null as SeedChapterState | null,
       origin: [0, 0, 0] as Vec3,
       arrived: -1,
+      wasIntro: false,
       touchGeo: null as BufferGeometry | null,
       pointer: { x: 0, y: 0 },
     }),
@@ -71,10 +72,12 @@ export function Seed() {
       if (st.state?.behaviour === 'follow' && !reducedMotion && tier >= 2) invalidate();
     };
     window.addEventListener('pointermove', onMove, { passive: true });
-    const unsub = seedStore.subscribe(() => invalidate());
+    const unsubSeed = seedStore.subscribe(() => invalidate());
+    const unsubIntro = introStore.subscribe(() => invalidate());
     return () => {
       window.removeEventListener('pointermove', onMove);
-      unsub();
+      unsubSeed();
+      unsubIntro();
       st.touchGeo?.dispose();
       st.touchGeo = null;
     };
@@ -84,6 +87,7 @@ export function Seed() {
     const { chapterIndex, phase } = progressStore.getState();
     const { reducedMotion, tier } = modeStore.getState();
     const seed = seedStore.getState();
+    const intro = introStore.getState().frame;
     const now = clock.elapsedTime;
     const chapterId = WORLD_LAYOUT.chapters[chapterIndex]?.id ?? '01';
 
@@ -116,8 +120,16 @@ export function Seed() {
         st.goal.y += st.pointer.y * FOLLOW[1];
       }
     }
+    // T8: the intro moves the seed exactly (offsets from its 01 rest) and cuts to rest when it ends.
+    if (intro && seed.target === 'auto') {
+      st.goal.x += intro.seed.offset[0];
+      st.goal.y += intro.seed.offset[1];
+      st.goal.z += intro.seed.offset[2];
+    }
+    const cutIntro = !!intro || st.wasIntro;
+    st.wasIntro = !!intro;
     let moving = false;
-    if (!st.init || reducedMotion || st.pos.distanceTo(st.goal) > CUT) {
+    if (!st.init || reducedMotion || cutIntro || st.pos.distanceTo(st.goal) > CUT) {
       st.pos.copy(st.goal);
       st.init = true;
     } else {
@@ -135,8 +147,8 @@ export function Seed() {
     const viewH = 2 * camera.position.distanceTo(st.pos) * Math.tan(MathUtils.degToRad(fov) / 2);
     const breathe = s.behaviour === 'breathe' || s.behaviour === 'hover';
     const pulse = reducedMotion || !breathe ? 1 : 1 + 0.12 * Math.sin((now / PULSE_SECONDS) * Math.PI * 2);
-    const size = (seed.override?.size ?? s.size) * viewH * pulse;
-    const opacity = seed.override?.opacity ?? 1;
+    const size = (intro?.seed.size ?? seed.override?.size ?? s.size) * viewH * pulse;
+    const opacity = (intro?.seed.opacity ?? seed.override?.opacity ?? 1);
     core.current?.scale.setScalar(size / 2);
     halo.current?.scale.setScalar(size * HALO);
     r.materials.seed.opacity = opacity;
@@ -147,7 +159,7 @@ export function Seed() {
     let touching = false;
     const t = touch.current;
     if (t) {
-      if (st.arrived < 0 && phase === 'dwell' && !moving && s.touch && !reducedMotion && opacity > 0) st.arrived = now;
+      if (st.arrived < 0 && phase === 'dwell' && !moving && s.touch && !reducedMotion && opacity > 0 && (!intro || intro.seed.touch)) st.arrived = now;
       const k = st.arrived < 0 ? 0 : touchEnvelope(now - st.arrived);
       touching = k > 0;
       t.visible = touching;

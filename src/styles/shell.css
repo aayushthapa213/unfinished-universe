@@ -133,3 +133,20 @@ html[data-layout='world'] .scroll-spacer { height: calc(var(--viewport-h, 100vh)
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition-duration: 0ms !important; animation-duration: 0ms !important; scroll-behavior: auto !important; }
 }
+
+/* Chapter 01 intro (T8). animation/intro writes --intro-* on <html> while it plays (data-intro). */
+.skip-intro { position: fixed; top: calc(var(--size-topBarHeight) + var(--space-3)); right: var(--space-gutter); z-index: calc(var(--z-chrome) + 1); }
+.letterbox { display: none; }
+html[data-intro] .letterbox { display: block; position: fixed; inset: 0; z-index: calc(var(--z-worldText) + 1); pointer-events: none; }
+.letterbox > div {
+  position: absolute; left: 0; right: 0; background: var(--color-void);
+  height: calc(max(0px, (100lvh - 100vw / 2.39) / 2) * (1 - var(--intro-bars, 1)));
+}
+.letterbox > div:first-child { top: 0; }
+.letterbox > div:last-child { bottom: 0; }
+html[data-intro] [data-chapter='beginning'] .chapter-inner > * { opacity: var(--intro-meta, 1); }
+html[data-intro] [data-chapter='beginning'] .chapter-inner > .chapter-heading { opacity: var(--intro-name, 1); }
+html[data-intro]:not([data-layout='world']) #content { visibility: hidden; }
+html[data-layout='world'] [data-chapter='beginning'] .chapter-inner { transition: background-color 600ms, border-color 600ms; }
+html[data-intro] .rail, html[data-intro] .rail-bar { opacity: var(--intro-hint, 1); }
+html[data-intro] [data-chapter='beginning'] .chapter-inner { background: transparent; border-color: transparent; }

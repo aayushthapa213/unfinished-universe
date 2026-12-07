@@ -2,7 +2,7 @@ import { useFrame, useThree } from '@react-three/fiber';
 import { useLayoutEffect, useMemo } from 'react';
 import { MathUtils, Vector3 } from 'three';
 import type { Camera } from 'three';
-import { modeStore, progressStore } from '../../state';
+import { introStore, modeStore, progressStore } from '../../state';
 import { tierBudget } from '../scene/tiers';
 import type { CameraPath, Pose } from './path';
 import { samplePose } from './path';
@@ -19,12 +19,14 @@ export interface RigState {
   current: Pose;
   goal: Pose;
   lastU: number;
+  /** The intro drove the last frame, so its end is a cut to the dwell pose, not a glide. */
+  wasIntro: boolean;
   /** Pose on the first rendered frame (dev hook, deep-link check). */
   first: Vector3 | null;
 }
 
 export function createRigState(): RigState {
-  return { current: { eye: new Vector3(), target: new Vector3() }, goal: { eye: new Vector3(), target: new Vector3() }, lastU: 0, first: null };
+  return { current: { eye: new Vector3(), target: new Vector3() }, goal: { eye: new Vector3(), target: new Vector3() }, lastU: 0, wasIntro: false, first: null };
 }
 
 const apply = (camera: Camera, pose: Pose) => {
@@ -45,21 +47,46 @@ export function CameraRig({ path, rig, onMoving }: { path: CameraPath; rig: RigS
   useLayoutEffect(() => {
     rig.lastU = startPathU();
     samplePose(path, rig.lastU, rig.goal);
+    const intro0 = introStore.getState().frame;
+    if (intro0) {
+      rig.goal.eye.x += intro0.eye[0];
+      rig.goal.eye.y += intro0.eye[1];
+      rig.goal.eye.z += intro0.eye[2];
+      rig.goal.target.x += intro0.target[0];
+      rig.goal.target.y += intro0.target[1];
+      rig.goal.target.z += intro0.target[2];
+    }
     rig.current.eye.copy(rig.goal.eye);
     rig.current.target.copy(rig.goal.target);
     apply(camera, rig.current);
     invalidate();
-    return progressStore.subscribe((s, prev) => {
+    const offProgress = progressStore.subscribe((s, prev) => {
       if (s.pathU !== prev.pathU) invalidate();
     });
+    const offIntro = introStore.subscribe(() => invalidate());
+    return () => {
+      offProgress();
+      offIntro();
+    };
   }, [camera, path, rig, invalidate]);
 
   useFrame((_, delta) => {
     const { pathU } = progressStore.getState();
     const { reducedMotion, tier } = modeStore.getState();
     samplePose(path, pathU, rig.goal);
-    const cut = reducedMotion || Math.abs(pathU - rig.lastU) * (path.dwell.length - 1) > CUT_CHAPTERS;
+    // T8: the intro adds its offsets to the dwell pose and moves the camera itself (no damping); its end is a cut.
+    const intro = introStore.getState().frame;
+    if (intro) {
+      rig.goal.eye.x += intro.eye[0];
+      rig.goal.eye.y += intro.eye[1];
+      rig.goal.eye.z += intro.eye[2];
+      rig.goal.target.x += intro.target[0];
+      rig.goal.target.y += intro.target[1];
+      rig.goal.target.z += intro.target[2];
+    }
+    const cut = reducedMotion || !!intro || rig.wasIntro || Math.abs(pathU - rig.lastU) * (path.dwell.length - 1) > CUT_CHAPTERS;
     rig.lastU = pathU;
+    rig.wasIntro = !!intro;
     const { current, goal } = rig;
     if (cut) {
       current.eye.copy(goal.eye);
