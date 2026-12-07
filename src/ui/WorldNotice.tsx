@@ -1,7 +1,7 @@
 import { modeStore, useMode } from '../state';
 
-/** Non-blocking notices: software renderer (offer 3D anyway) and a world chunk that failed to load. */
-export function WorldNotice({ onRetry }: { onRetry?: () => void }) {
+/** Non-blocking notices: software renderer (offer 3D anyway), a world chunk that failed to load, and a lost WebGL context. */
+export function WorldNotice({ onRetry, onRestore }: { onRetry?: () => void; onRestore?: () => void }) {
   const notice = useMode((s) => s.notice);
   if (!notice) return null;
   return (
@@ -12,6 +12,15 @@ export function WorldNotice({ onRetry }: { onRetry?: () => void }) {
           <button type="button" className="btn btn-secondary" onClick={() => modeStore.getState().setUserLite(false)}>
             Try 3D anyway
           </button>
+        </>
+      ) : notice === 'context-lost' ? (
+        <>
+          <span>The 3D view stopped, so this is the lite page at the same chapter.</span>
+          {onRestore ? (
+            <button type="button" className="btn btn-secondary" onClick={onRestore}>
+              Restore 3D
+            </button>
+          ) : null}
         </>
       ) : (
         <>

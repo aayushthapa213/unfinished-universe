@@ -5,8 +5,8 @@ import { createStore } from 'zustand/vanilla';
 export type RenderMode = 'world' | 'document';
 /** 0 = no WebGL, or a software renderer. */
 export type Tier = 0 | 1 | 2 | 3;
-/** Why the shell is in document mode or lost the world, for WorldNotice. */
-export type Notice = 'software' | 'world-failed' | null;
+/** Why the shell is in document mode or lost the world, for WorldNotice. `context-lost`: WebGL context lost (T5). */
+export type Notice = 'software' | 'world-failed' | 'context-lost' | null;
 export type SavedChoice = 'lite' | 'world';
 
 export interface ModeState {

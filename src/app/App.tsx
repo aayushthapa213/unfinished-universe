@@ -1,12 +1,24 @@
 import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { LoadingVeil, DocumentFlow, ProjectPanel, TopBar, WorldNotice, scrollToHash, useOpenProjectSlug } from '../ui';
-import { openDeepLink, startNavigation, startScrollDriver, WORLD_LAYOUT } from '../scroll';
-import { modeStore, useMode } from '../state';
+import { getDriverMetrics, openDeepLink, scrollFromProgress, startNavigation, startScrollDriver, WORLD_LAYOUT } from '../scroll';
+import { modeStore, progressStore, useMode } from '../state';
+import { probeGpu } from './boot';
 import { ErrorBoundary } from './ErrorBoundary';
 
 // Lazy so three / R3F land in their own chunk, loaded after first paint (BLUEPRINT 1.2, 4.3). World mode only mounts it.
 const loadWorld = () => import('../world');
 const MAX_RETRIES = 1;
+
+/** After a lost WebGL context: re-check WebGL, then mount a fresh canvas (World unmounted in document mode). */
+function restoreWorld() {
+  const s = modeStore.getState();
+  if (!probeGpu().webgl2) {
+    s.setNotice('world-failed');
+    return;
+  }
+  s.setNotice(null);
+  s.setMode('world');
+}
 
 function World({ onFail }: { onFail: () => void }) {
   const [attempt, setAttempt] = useState(0);
@@ -57,14 +69,22 @@ export function App() {
   }, [mode]);
 
   // Hash on load and on Back/Forward. World mode: scroll module. Document mode: native section scroll.
+  // The driver restarts when the layout switches to world (the spacer changes the scroll range); the
+  // reading position is kept as progress across that switch. Entering world mode goes to the hash.
+  const lastLayout = useRef(layout);
   useEffect(() => {
+    const layoutSwitch = lastLayout.current !== layout;
+    lastLayout.current = layout;
     if (mode === 'world') {
+      const keep = progressStore.getState().progress;
+      document.documentElement.style.setProperty('--viewport-h', `${window.innerHeight}px`);
       const stopDriver = startScrollDriver(WORLD_LAYOUT, {
         onViewport: (h) => document.documentElement.style.setProperty('--viewport-h', `${h}px`),
       });
-      document.documentElement.style.setProperty('--viewport-h', `${window.innerHeight}px`);
       const stopNav = startNavigation();
-      openDeepLink(location.hash);
+      const range = getDriverMetrics()?.range ?? 0;
+      if (layoutSwitch) window.scrollTo({ top: scrollFromProgress(keep, range), behavior: 'instant' });
+      else openDeepLink(location.hash);
       return () => {
         stopNav();
         stopDriver();
@@ -73,7 +93,7 @@ export function App() {
     scrollToHash();
     window.addEventListener('popstate', scrollToHash);
     return () => window.removeEventListener('popstate', scrollToHash);
-  }, [mode]);
+  }, [mode, layout]);
 
   return (
     <>
@@ -84,7 +104,7 @@ export function App() {
       </div>
       <ProjectPanel slug={slug} background={bg} />
       <LoadingVeil />
-      <WorldNotice />
+      <WorldNotice onRestore={restoreWorld} />
       {mode === 'world' && showWorld && (
         <World onFail={() => modeStore.getState().setNotice('world-failed')} />
       )}

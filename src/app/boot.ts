@@ -42,7 +42,8 @@ export function decideMode({ tier, webgl2, liteParam, saved }: ModeInputs): Rend
   return tier === 0 ? 'document' : 'world';
 }
 
-function probeGpu(): { webgl2: boolean; renderer: string } {
+/** WebGL2 probe; releases its context. Also used to re-check before "Restore 3D". */
+export function probeGpu(): { webgl2: boolean; renderer: string } {
   try {
     const canvas = document.createElement('canvas');
     const gl = canvas.getContext('webgl2');
