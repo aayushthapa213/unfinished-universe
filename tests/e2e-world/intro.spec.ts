@@ -104,7 +104,10 @@ test('/#projects never plays the intro and loads on its dwell pose', async ({ pa
   await openWorld(page, '/#projects');
   expect(await intro(page)).toBeNull();
   await expect(page.getByRole('button', { name: 'Skip intro' })).toHaveCount(0);
-  expectNear((await page.evaluate(() => (window as unknown as { __uuWorld: Hook }).__uuWorld.first()))!, (await dwell(page, PROJECTS)) as Xyz);
+  // T9: inside 06 the camera is framed on a gate sub-stop, so the first frame is the settled pose near the overview, not the overview itself.
+  const first = (await page.evaluate(() => (window as unknown as { __uuWorld: Hook }).__uuWorld.first()))!;
+  expectNear(first, (await settled(page)) as Xyz);
+  expect(Math.abs(first[0] - (await dwell(page, PROJECTS))[0]!)).toBeLessThan(8);
 });
 
 test('check 9: reduced motion shows the end frame, no intro', async ({ page }) => {
