@@ -1,0 +1,41 @@
+name: Preview
+
+# Rebuilds the live preview at https://aayushthapa213.github.io/unfinished-universe/site/
+# on every push to main. The review pages on branch lavish are left as they are.
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: preview
+  cancel-in-progress: true
+
+jobs:
+  preview:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npx vite build --base=/unfinished-universe/site/ --outDir preview-dist
+      - name: Publish to lavish/site
+        run: |
+          git config user.name "preview-bot"
+          git config user.email "preview-bot@users.noreply.github.com"
+          git fetch origin lavish
+          git worktree add ../lavish origin/lavish
+          cd ../lavish
+          git checkout -B lavish
+          rm -rf site
+          cp -r "$GITHUB_WORKSPACE/preview-dist" site
+          git add -A site
+          if git diff --cached --quiet; then echo "No change"; exit 0; fi
+          git commit -m "Preview build of main ${GITHUB_SHA::7}"
+          git push origin lavish
