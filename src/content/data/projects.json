@@ -7,12 +7,47 @@
     "problem": { "text": "A processed drinking-water factory in Lamjung, Nepal has no public web presence, and staff need to record daily offline sales.", "source": { "key": "github-repo", "path": "docs/00-executive-summary.md", "note": "scout-projects.md 3.1, Problem" }, "verified": true },
     "concept": { "text": "The Lamjung Drop is a real local business. Aayush built this site as practice, not as a commissioned client job.", "source": { "key": "captain", "path": ".firstmate/HANDOFF.md", "note": "2026-12-07 Q4; old site: the brand is real, the site is my own concept (scout-profile.md, Experience)" }, "verified": true },
     "contribution": { "text": "Sole committer: 47 commits, 2026-11-10 to 2026-11-21.", "source": { "key": "github-repo", "note": "git shortlog; scout-projects.md 3.1, Contribution" }, "verified": true },
-    "aiAssistance": { "text": "Stub: no per-project AI wording confirmed by the captain yet.", "source": { "key": "github-repo", "path": "AGENTS.md", "note": "scout-projects.md 3.1, Contribution" }, "verified": false },
-    "stack": [], "implementation": [], "features": [], "challenges": [], "metrics": [], "media": [],
+    "aiAssistance": {"text":"I design and spec the product, direct AI agent crews to build it, and review and own every decision.","source":{"key":"captain","path":".firstmate/HANDOFF.md","note":"2026-12-07 Q10"},"verified":true},
+    "stack": [
+      {"name":"Next.js","version":"16.4.6"},
+      {"name":"React","version":"19.3.0"},
+      {"name":"Tailwind CSS","version":"4.3.3"},
+      {"name":"Supabase (supabase-js)","version":"^2.119.0"},
+      {"name":"TypeScript","version":"^5"},
+      {"name":"OpenNext for Cloudflare","version":"^1.20.16"},
+      {"name":"Cloudflare Workers"}
+    ],
+    "implementation": [
+      {"text":"Admin data layer with two interchangeable backends: an in-memory demo store and a Supabase store.","source":{"key":"github-repo","path":"src/lib/admin/backends/","note":"demo.ts, demo-seed.ts, supabase.ts"},"verified":true},
+      {"text":"Role-based access in Postgres with four roles (owner, admin, sales_entry, viewer) and a last-owner guard so the system can never end up with no active owner.","source":{"key":"github-repo","path":"supabase/migrations/20261110000009_owner_guard.sql","note":"roles enum in 20261110000001_core.sql"},"verified":true},
+      {"text":"Sales CSV import, parsed and validated in the browser.","source":{"key":"github-repo","path":"src/lib/admin/csv.ts","note":"scout-projects.md 3.1, Notable functionality"},"verified":true},
+      {"text":"Money is stored as integer paisa, with no floating point arithmetic on amounts.","source":{"key":"github-repo","path":"src/lib/admin/money.ts","note":"file header"},"verified":true},
+      {"text":"Order form with a rate limiter (5 requests per 10 minutes) and a Cloudflare Turnstile check wired in.","source":{"key":"github-repo","path":"src/app/(site)/order/actions.ts","note":"createRateLimiter(5, 10 * 60 * 1000); turnstileSecret"},"verified":true},
+      {"text":"Database tests run on PGlite (RLS and upgrade checks) and run in CI with lint and build.","source":{"key":"github-repo","path":".github/workflows/ci.yml","note":"steps: lint, build, test:db, test:db:upgrade; supabase/tests/pglite/"},"verified":true}
+    ],
+    "architecture": {
+      "summary": {"text":"Next.js app on Cloudflare Workers (via OpenNext): a public site and a role-gated sales admin over a Supabase Postgres schema managed by 11 migrations.","source":{"key":"github-repo","path":"supabase/migrations/","note":"11 migration files; wrangler.jsonc, open-next.config.ts"},"verified":true},
+      "components": [
+        {"name":"Public site","role":"public pages and the order form","path":"src/app/(site)/"},
+        {"name":"Sales admin","role":"sales, import, orders, customers, products, users, expenses, jars, dues, audit","path":"src/app/admin/"},
+        {"name":"Admin data layer","role":"demo and Supabase backends, money, CSV, ledger","path":"src/lib/admin/"},
+        {"name":"Database","role":"schema, row-level security, owner guard","path":"supabase/migrations/"}
+      ]
+    },
+    "features": [
+      {"text":"Admin sections for sales, CSV import, orders, customers, products, users, expenses, jar ledger, dues and an audit log.","source":{"key":"github-repo","path":"src/app/admin/","note":"directory listing"},"verified":true},
+      {"text":"Reports and profit views over the sales, expense and jar data.","source":{"key":"github-repo","path":"src/components/admin/ReportsView.tsx","note":"ProfitSection.tsx also present"},"verified":true},
+      {"text":"Scheduled-workflow files for a database backup and a keep-alive ping.","source":{"key":"github-repo","path":".github/workflows/","note":"db-backup.yml, keepalive.yml"},"verified":true}
+    ],
+    "challenges": [
+      {"text":"The first build was a 3D scroll story (React Three Fiber). It was rebuilt as an approved 2D design and three.js was dropped from the live site.","source":{"key":"github-repo","path":"package.json","note":"commits \"feat: home 3D scroll story scene (React Three Fiber)\" and \"feat(r1b): rebuild public pages from the approved 2D prototype ... drop three.js\""},"verified":true},
+      {"text":"Page weight work on the public pages: hero and carton images were recompressed.","source":{"key":"github-repo","path":"public/","note":"commit \"perf(r1b): recompress hero/carton WebPs, drop duplicate hero preload\""},"verified":true}
+    ],
+    "metrics": [], "media": [],
     "liveUrl": { "url": "https://lamjung-drop.aayushthapaa213.workers.dev", "status": 200, "title": "The Lamjung Drop · Drinking water from Lamjung", "source": { "key": "live-check", "checkedAt": "2026-12-07", "note": "scout-projects.md 3.1" }, "verified": true },
     "repo": { "visibility": "private" },
     "place": { "gatewayAnchor": "projects.gateway.the-lamjung-drop" },
-    "captainChecks": ["Per-project AI wording; whether contact details on the live site are real (scout-projects 5.5)"]
+    "captainChecks": ["Whether contact details on the live site are real (scout-projects 5.5)"]
   },
   {
     "slug": "buildmypc", "name": "BuildMyPC", "tier": "flagship", "order": 2, "year": 2026,
@@ -61,8 +96,40 @@
     "problem": { "text": "A redesign of an existing Nepali grocery shop, built from its real catalogue data.", "source": { "key": "github-repo", "path": "README.md", "note": "scout-projects.md 3.3, Problem and concept" }, "verified": true },
     "concept": { "text": "An unofficial redesign concept, not affiliated with the shop.", "source": { "key": "old-site", "url": "https://aayush04.com.np/", "note": "scout-profile.md, Experience: footer 'Unofficial redesign concept · not affiliated'" }, "verified": true },
     "contribution": { "text": "Sole committer: 42 commits, 2026-11-26 to 2026-11-27.", "source": { "key": "github-repo", "note": "git shortlog; scout-projects.md 3.3, Contribution" }, "verified": true },
-    "aiAssistance": { "text": "Stub: no per-project AI wording confirmed by the captain yet.", "source": { "key": "github-repo", "note": "scout-projects.md 3.3, Contribution: commits show an agent-crew workflow" }, "verified": false },
-    "stack": [], "implementation": [], "features": [], "challenges": [], "metrics": [], "media": [],
+    "aiAssistance": {"text":"I design and spec the product, direct AI agent crews to build it, and review and own every decision.","source":{"key":"captain","path":".firstmate/HANDOFF.md","note":"2026-12-07 Q10"},"verified":true},
+    "stack": [
+      {"name":"Next.js","version":"16.4.6"},
+      {"name":"React","version":"19.3.0"},
+      {"name":"Tailwind CSS","version":"4.3.3"},
+      {"name":"NestJS","version":"^11.2.12"},
+      {"name":"Drizzle ORM","version":"^0.45.4"},
+      {"name":"PGlite","version":"^0.6.0"},
+      {"name":"PostgreSQL"}
+    ],
+    "implementation": [
+      {"text":"NestJS API with modules for account, admin, auth, catalog, featured, orders and promo.","source":{"key":"github-repo","path":"apps/api/src/","note":"directory listing"},"verified":true},
+      {"text":"Catalogue sync that only adds new products at boot, plus a recommended product order.","source":{"key":"github-repo","path":"apps/api/src/catalog/catalog.ts","note":"commit \"Catalog: recommended order ... safe boot sync that only adds new products\""},"verified":true},
+      {"text":"Spin & Win campaigns, prizes and coupons with checkout discounts, edited from the admin.","source":{"key":"github-repo","path":"apps/api/src/promo/promo.ts","note":"commits \"API: Spin & Win campaigns, prizes, coupons and checkout discounts\""},"verified":true},
+      {"text":"API end-to-end tests run on a fresh in-memory Postgres (PGlite): six test files.","source":{"key":"github-repo","path":"apps/api/src/test/","note":"api, account, adminops, catalog-sync, featured, promo; README \"Tests and checks\""},"verified":true}
+    ],
+    "architecture": {
+      "summary": {"text":"npm-workspaces monorepo with a Next.js storefront, a NestJS and Drizzle API, and a Next.js admin. The storefront reads the API and is told to revalidate after admin edits.","source":{"key":"github-repo","path":"README.md","note":"apps table; revalidate ping paragraph"},"verified":true},
+      "components": [
+        {"name":"Storefront","role":"shop, search, cart, checkout","path":"apps/web/"},
+        {"name":"API","role":"catalogue, orders, accounts, promos","path":"apps/api/"},
+        {"name":"Admin","role":"orders, products, stock, delivery fee","path":"apps/admin/"}
+      ]
+    },
+    "features": [
+      {"text":"Storefront with search, cart and checkout.","source":{"key":"github-repo","path":"README.md","note":"apps table, Storefront row"},"verified":true},
+      {"text":"Spin & Win page and coupons at checkout, with a wheel editor in the admin.","source":{"key":"github-repo","path":"apps/api/src/promo/","note":"commit \"Storefront + admin: Spin & Win page, coupons at checkout, admin wheel editor\""},"verified":true},
+      {"text":"Admin new-order alerts, order search and date filters, packing slip and a sales dashboard with a 14-day chart.","source":{"key":"github-repo","path":"apps/admin/","note":"commit \"Admin: new-order alerts ... packing slip, sales dashboard with 14-day chart\""},"verified":true},
+      {"text":"Catalogue snapshot of 223 products in 14 categories.","source":{"key":"github-repo","path":"apps/web/data-sources/","note":"commit \"Catalog: snapshot grows to 223 real products / 14 categories\""},"verified":true}
+    ],
+    "challenges": [
+      {"text":"Keeping a cached storefront fresh: stale-while-revalidate tags plus an on-demand revalidate call from the API after admin edits.","source":{"key":"github-repo","path":"README.md","note":"Run everything section; commit \"Storefront refresh: stale-while-revalidate tags, then warm the home page\""},"verified":true}
+    ],
+    "metrics": [], "media": [],
     "liveUrl": { "url": "https://shopit-nepal-ach1.vercel.app", "status": 200, "title": "ShopIt · Fresh groceries in minutes · Kathmandu", "source": { "key": "live-check", "checkedAt": "2026-12-07", "note": "scout-projects.md 3.3; storefront only, the API host timed out" }, "verified": true },
     "repo": { "visibility": "private" },
     "place": { "gatewayAnchor": "projects.gateway.shopit-nepal" },
@@ -76,11 +143,40 @@
     "problem": { "text": "Tells a user whether their IRD bill coupon has won a prize in the Taxpayer Incentive Gift Program.", "source": { "key": "github-repo", "path": "api/README.md", "note": "scout-projects.md 3.4, Problem" }, "verified": true },
     "concept": { "text": "Screenshot the coupon, read it with OCR in the browser, and check the number against the official winners list.", "source": { "key": "github-repo", "note": "scout-projects.md 3.4, Concept" }, "verified": true },
     "contribution": { "text": "Sole committer: 14 commits, 2026-12-04 to 2026-12-06.", "source": { "key": "github-repo", "note": "git shortlog; scout-projects.md 3.4, Contribution" }, "verified": true },
-    "aiAssistance": { "text": "Stub: AI use is not stated in the repo and no wording is confirmed.", "source": { "key": "github-repo", "note": "scout-projects.md 3.4, Contribution: likely but not stated" }, "verified": false },
-    "stack": [], "implementation": [], "features": [], "challenges": [], "metrics": [], "media": [],
+    "aiAssistance": {"text":"I design and spec the product, direct AI agent crews to build it, and review and own every decision.","source":{"key":"captain","path":".firstmate/HANDOFF.md","note":"2026-12-07 Q10"},"verified":true},
+    "stack": [
+      {"name":"Cloudflare Workers"},
+      {"name":"Tesseract.js","version":"5.1.1"},
+      {"name":"JavaScript"}
+    ],
+    "implementation": [
+      {"text":"Client for the official IRD winners endpoint: pages through results, caches for 5 minutes and serves a stale copy if a refresh fails.","source":{"key":"github-repo","path":"api/src/irdClient.js","note":"PAGE_SIZE, CACHE_TTL_MS, stale fallback comment"},"verified":true},
+      {"text":"Coupon normaliser: strips spaces and dashes, converts Devanagari digits and returns a 12-digit number.","source":{"key":"github-repo","path":"api/src/coupon.js","note":"normalizeCoupon"},"verified":true},
+      {"text":"OCR runs in the browser with Tesseract.js; low-confidence reads ask the user to confirm the number first.","source":{"key":"github-repo","path":"web/ocr.js","note":"TESSERACT_URL; web/app.js REVIEW_BELOW = 0.9"},"verified":true},
+      {"text":"The same API code runs on a Cloudflare Worker with a limit of 20 coupons per request.","source":{"key":"github-repo","path":"worker/index.js","note":"MAX_COUPONS_PER_REQUEST"},"verified":true}
+    ],
+    "architecture": {
+      "summary": {"text":"Static web page with in-browser OCR, plus a small API that checks coupon numbers against the official IRD winners list. The API modules run in Node and on a Cloudflare Worker.","source":{"key":"github-repo","path":"api/README.md","note":"data-flow diagram; worker/index.js imports api/src"},"verified":true},
+      "components": [
+        {"name":"Web UI","role":"screenshot upload, OCR, English and Nepali interface","path":"web/"},
+        {"name":"IRD client","role":"fetches and caches the official winners list","path":"api/src/irdClient.js"},
+        {"name":"Coupon helpers","role":"normalise and extract coupon numbers","path":"api/src/coupon.js"},
+        {"name":"Worker","role":"serves the API and static files on Cloudflare","path":"worker/index.js"}
+      ]
+    },
+    "features": [
+      {"text":"Bilingual English and Nepali interface with a language switch.","source":{"key":"github-repo","path":"web/app.js","note":"lang-btn handler"},"verified":true},
+      {"text":"Checks several coupons in one request.","source":{"key":"github-repo","path":"worker/index.js","note":"MAX_COUPONS_PER_REQUEST = 20"},"verified":true},
+      {"text":"Offline API tests with the IRD portal mocked, and OCR tests.","source":{"key":"github-repo","path":"api/test/api.test.js","note":"ocr/test/ocr.test.mjs"},"verified":true}
+    ],
+    "challenges": [
+      {"text":"Screenshot text is misread: OCR often confuses letters with digits, so a lookalike table fixes known confusions and uncertain reads are confirmed by the user.","source":{"key":"github-repo","path":"web/ocr.js","note":"LOOKALIKES table; REVIEW_BELOW in web/app.js"},"verified":true},
+      {"text":"The data source is the public endpoint the IRD portal itself uses, not a documented API, so it could change.","source":{"key":"github-repo","path":"api/README.md","note":"Data source section"},"verified":true}
+    ],
+    "metrics": [], "media": [],
     "liveUrl": { "url": "https://ird-coupon-checker.aayushthapaa213.workers.dev", "status": 200, "title": "Bill Coupon Check | बिल कुपन जाँच", "source": { "key": "live-check", "checkedAt": "2026-12-07", "note": "scout-projects.md 3.4" }, "verified": true },
     "repo": { "visibility": "private" },
     "place": { "gatewayAnchor": "projects.gateway.ird-coupon-checker" },
-    "captainChecks": ["Per-project AI wording; comfortable showing it publicly (scout-projects 5.10)"]
+    "captainChecks": ["Comfortable showing it publicly (scout-projects 5.10)"]
   }
 ]

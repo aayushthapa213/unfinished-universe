@@ -60,6 +60,17 @@ describe('captain wording (binding)', () => {
     expect(bmpc(allContent).aiAssistance).toMatchObject({ text: allContent.profile.workflow.text, verified: true });
     expect(bmpc(allContent).aiAssistance.source.key).toBe('captain');
   });
+  it('every project carries the captain AI wording, verified', () => {
+    for (const p of allContent.projects) {
+      expect(p.aiAssistance.text).toBe(allContent.profile.workflow.text);
+      expect(p.aiAssistance.verified).toBe(true);
+      expect(p.aiAssistance.source.key).toBe('captain');
+    }
+  });
+  it('holds no contact details, image paths or live-API claims in the 3 new entries', () => {
+    const text = JSON.stringify(allContent.projects.filter((p) => p.slug !== 'buildmypc'));
+    expect(text).not.toMatch(/\+977|@[a-z0-9-]+\.(com|np)|\.(jpe?g|png|webp)(?![a-z])/i);
+  });
   it('frames The Lamjung Drop as a real business built as practice', () => {
     const lamjung = allContent.projects.find((p) => p.slug === 'the-lamjung-drop')!;
     expect(lamjung.concept.text).toBe(
@@ -72,19 +83,24 @@ describe('captain wording (binding)', () => {
 });
 
 describe('selectPublic', () => {
-  it('keeps BuildMyPC (aiAssistance is captain-verified)', () => {
-    expect(publicContent.projects.map((p) => p.slug)).toEqual(['buildmypc']);
+  it('keeps all 4 gateways, ordered by the order field', () => {
+    expect(publicContent.projects.map((p) => p.slug)).toEqual([
+      'the-lamjung-drop',
+      'buildmypc',
+      'shopit-nepal',
+      'ird-coupon-checker',
+    ]);
   });
-  it('drops the 3 stubs whole: no verified aiAssistance yet (expected in the slice)', () => {
-    const stubs = allContent.projects.filter((p) => p.slug !== 'buildmypc');
-    expect(stubs).toHaveLength(3);
-    for (const s of stubs) expect(s.aiAssistance.verified).toBe(false);
-    expect(publicContent.projects.some((p) => stubs.some((s) => s.slug === p.slug))).toBe(false);
+  it('drops a project whose aiAssistance is not verified', () => {
+    const c = clone();
+    c.projects.find((p) => p.slug === 'shopit-nepal')!.aiAssistance.verified = false;
+    expect(selectPublic(c).projects.map((p) => p.slug)).not.toContain('shopit-nepal');
+    expect(selectPublic(c).projects).toHaveLength(3);
   });
   it('drops an unverified project claim, item and project', () => {
     const c = clone();
     bmpc(c).problem.verified = false;
-    expect(selectPublic(c).projects).toEqual([]);
+    expect(selectPublic(c).projects.map((p) => p.slug)).toEqual(['the-lamjung-drop', 'shopit-nepal', 'ird-coupon-checker']);
     const d = clone();
     d.education[0]!.verified = false;
     d.skillGroups[0]!.skills[0]!.verified = false;
@@ -100,12 +116,12 @@ describe('selectPublic', () => {
     bmpc(c).liveUrl!.verified = false;
     const out = selectPublic(c);
     expect(out.skillGroups.map((g) => g.id)).toEqual(['frontend', 'backend']);
-    expect(out.projects[0]!.liveUrl).toBeUndefined();
+    expect(out.projects.find((p) => p.slug === 'buildmypc')!.liveUrl).toBeUndefined();
   });
   it('never exposes a private repo url', () => {
     const c = clone();
     bmpc(c).repo = { visibility: 'private', url: 'https://github.com/x/y' };
-    expect(selectPublic(c).projects[0]!.repo.url).toBeUndefined();
+    expect(selectPublic(c).projects.find((p) => p.slug === 'buildmypc')!.repo.url).toBeUndefined();
   });
   it('public content has no unverified item anywhere', () => {
     const walk = (x: unknown): void => {
