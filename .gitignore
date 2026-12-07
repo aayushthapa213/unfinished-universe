@@ -5,3 +5,7 @@ dist/
 !.env.example
 .lavish/
 .vercel/
+!*.example
+.dev.vars
+playwright-report/
+test-results/
