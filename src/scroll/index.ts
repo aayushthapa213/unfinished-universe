@@ -16,5 +16,7 @@ export {
 export type { Location, PathOptions } from './math';
 export { getDriverMetrics, startScrollDriver } from './driver';
 export type { DriverMetrics, DriverOptions } from './driver';
-export { goToChapter, openDeepLink, parseHash, setCutVeil, startNavigation, transitionKind } from './navigation';
+export { gateSlugs, gateStops, GATE_STOP_RANGE, subStopAt } from './substops';
+export type { SubStop } from './substops';
+export { goToChapter, goToGate, openDeepLink, parseHash, setCutVeil, startNavigation, transitionKind } from './navigation';
 export type { GoOptions, ParsedHash } from './navigation';

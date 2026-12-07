@@ -2,11 +2,12 @@ import { useFrame, useThree } from '@react-three/fiber';
 import { useLayoutEffect, useMemo } from 'react';
 import { MathUtils, Vector3 } from 'three';
 import type { Camera } from 'three';
-import { modeStore, progressStore } from '../../state';
+import { gateStore, modeStore, progressStore } from '../../state';
 import { tierBudget } from '../scene/tiers';
+import type { GateCamera } from './gateCam';
 import type { CameraPath, Pose } from './path';
 import { samplePose } from './path';
-import { startPathU } from './startPathU';
+import { startPathU, startProgress } from './startPathU';
 
 /** Below this the rig counts as settled and stops asking for frames. */
 const EPS = 1e-3;
@@ -37,7 +38,7 @@ const apply = (camera: Camera, pose: Pose) => {
  * BLUEPRINT 3.3. Reads progressStore.pathU in useFrame, samples the path, damps toward it, and asks for
  * frames only while it moves. The pose is set before the first render, so a deep link never flies in.
  */
-export function CameraRig({ path, rig, onMoving }: { path: CameraPath; rig: RigState; onMoving?: (moving: boolean) => void }) {
+export function CameraRig({ path, rig, gate, onMoving }: { path: CameraPath; rig: RigState; gate: GateCamera; onMoving?: (moving: boolean) => void }) {
   const camera = useThree((s) => s.camera);
   const invalidate = useThree((s) => s.invalidate);
   const moving = useMemo(() => ({ value: false }), []);
@@ -45,19 +46,27 @@ export function CameraRig({ path, rig, onMoving }: { path: CameraPath; rig: RigS
   useLayoutEffect(() => {
     rig.lastU = startPathU();
     samplePose(path, rig.lastU, rig.goal);
+    gate.apply(rig.goal, startProgress(), gateStore.getState().opened, modeStore.getState().reducedMotion);
     rig.current.eye.copy(rig.goal.eye);
     rig.current.target.copy(rig.goal.target);
     apply(camera, rig.current);
     invalidate();
-    return progressStore.subscribe((s, prev) => {
-      if (s.pathU !== prev.pathU) invalidate();
+    const unsubProgress = progressStore.subscribe((s, prev) => {
+      // Inside 06 the path is flat, but the gate sub-stops move the camera with the scroll position.
+      if (s.pathU !== prev.pathU || (s.progress !== prev.progress && s.chapterIndex === gate.chapterIndex)) invalidate();
     });
-  }, [camera, path, rig, invalidate]);
+    const unsubGate = gateStore.subscribe((s, prev) => s.opened !== prev.opened && invalidate());
+    return () => {
+      unsubProgress();
+      unsubGate();
+    };
+  }, [camera, path, rig, gate, invalidate]);
 
   useFrame((_, delta) => {
     const { pathU } = progressStore.getState();
     const { reducedMotion, tier } = modeStore.getState();
     samplePose(path, pathU, rig.goal);
+    gate.apply(rig.goal, progressStore.getState().progress, gateStore.getState().opened, reducedMotion);
     const cut = reducedMotion || Math.abs(pathU - rig.lastU) * (path.dwell.length - 1) > CUT_CHAPTERS;
     rig.lastU = pathU;
     const { current, goal } = rig;

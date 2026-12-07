@@ -1,7 +1,8 @@
 import { useEffect, useRef } from 'react';
 import { publicContent } from '../content/content';
 import type { Claim, Project } from '../content/types';
-import { closeProject, sectionId } from './nav';
+import { gateSlugs } from '../scroll';
+import { closeProject, sectionId, stepProject } from './nav';
 
 const claims = (items: readonly Claim[]) => (
   <ul className="plain-list">
@@ -86,6 +87,30 @@ function Details({ p }: { p: Project }) {
   );
 }
 
+/** Previous / Next project (T9): moves to the neighbouring gate and swaps the panel. No wrap-around. */
+function Steps({ slug }: { slug: string }) {
+  const slugs = gateSlugs();
+  const i = slugs.indexOf(slug);
+  const name = (s: string | undefined) => publicContent.projects.find((p) => p.slug === s)?.name;
+  const prev = i > 0 ? slugs[i - 1] : undefined;
+  const next = i >= 0 ? slugs[i + 1] : undefined;
+  if (!prev && !next) return null;
+  return (
+    <nav className="panel-steps" aria-label="Other projects">
+      {prev && (
+        <button type="button" className="btn btn-secondary" onClick={() => stepProject(prev)}>
+          Previous project: {name(prev)}
+        </button>
+      )}
+      {next && (
+        <button type="button" className="btn btn-secondary" onClick={() => stepProject(next)}>
+          Next project: {name(next)}
+        </button>
+      )}
+    </nav>
+  );
+}
+
 const FOCUSABLE = 'a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])';
 
 /**
@@ -98,6 +123,8 @@ export function ProjectPanel({ slug, background }: { slug: string | null; backgr
   const heading = useRef<HTMLHeadingElement>(null);
   const opener = useRef<HTMLElement | null>(null);
   const open = Boolean(project);
+  const shown = useRef<string | undefined>(undefined);
+  if (project) shown.current = project.slug; // kept after close: the effect cleanup reads it
 
   useEffect(() => {
     if (!open) return;
@@ -110,13 +137,26 @@ export function ProjectPanel({ slug, background }: { slug: string | null; backgr
     return () => {
       bg?.removeAttribute('inert');
       document.documentElement.style.overflow = prevOverflow;
+      // The button of the project last shown (Next / Previous may have moved on), else the opener.
+      const item = document.querySelector<HTMLElement>(`#${sectionId('projects')} .project-item[data-slug="${shown.current ?? ''}"] button`);
       const target =
-        opener.current && opener.current.isConnected && opener.current !== document.body
+        item ??
+        (opener.current && opener.current.isConnected && opener.current !== document.body
           ? opener.current
-          : document.querySelector<HTMLElement>(`#${sectionId('projects')} .project-item button`);
+          : document.querySelector<HTMLElement>(`#${sectionId('projects')} .project-item button`));
       target?.focus({ preventScroll: true });
     };
   }, [open, background]);
+
+  // Next / Previous swaps the project in place: back to the top, focus on the new h2.
+  const swapped = useRef<string | undefined>(undefined);
+  useEffect(() => {
+    if (swapped.current && project && swapped.current !== project.slug) {
+      root.current?.scrollTo({ top: 0 });
+      heading.current?.focus();
+    }
+    swapped.current = project?.slug;
+  }, [project]);
 
   if (!project) return null;
 
@@ -161,6 +201,7 @@ export function ProjectPanel({ slug, background }: { slug: string | null; backgr
             {project.name}
           </h2>
           <Details p={project} />
+          <Steps slug={project.slug} />
         </div>
       </div>
     </div>

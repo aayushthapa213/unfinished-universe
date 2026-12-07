@@ -2,8 +2,9 @@ import { progressStore } from '../state';
 import { getDriverMetrics } from './driver';
 import { WORLD_LAYOUT } from './layout';
 import type { WorldLayout } from './layout';
-import { chapterIndexBySlug, scrollYForChapter } from './math';
+import { chapterIndexBySlug, scrollFromProgress, scrollYForChapter } from './math';
 import { prefersReducedMotion } from './motion';
+import { gateSlugs, gateStops } from './substops';
 
 const CUT_FADE_MS = 250;
 const HISTORY_DEBOUNCE_MS = 300;
@@ -15,6 +16,8 @@ export interface GoOptions {
   push?: boolean;
   /** Jump without travel or fade. */
   instant?: boolean;
+  /** Text after the first '/', kept in the URL ('#projects/buildmypc'). */
+  sub?: string;
 }
 
 export interface ParsedHash {
@@ -56,7 +59,7 @@ export function goToChapter(slug: string, opts: GoOptions = {}): void {
   if (to < 0) return;
   const top = scrollYForChapter(slug, m.layout, m.range);
   const kind = opts.instant ? 'cut' : transitionKind(progressStore.getState().chapterIndex, to, prefersReducedMotion());
-  record(slug, opts.push ?? false);
+  record(slug, opts.push ?? false, opts.sub);
   if (kind === 'travel') {
     window.scrollTo({ top, behavior: 'smooth' });
   } else if (kind === 'cut' || !veil) {
@@ -70,10 +73,26 @@ export function goToChapter(slug: string, opts: GoOptions = {}): void {
   }
 }
 
-/** '#projects', '#projects/buildmypc'. Instant scroll, no history entry. Returns the parse so the UI can open a panel for `sub`. */
+/**
+ * Scrolls to the camera sub-stop of a project's gate in 06 (T9). Does not touch the URL. No-op when the slug
+ * is not a gate or the page is already at the stop.
+ */
+export function goToGate(slug: string, opts: { instant?: boolean } = {}): void {
+  const m = getDriverMetrics();
+  const slugs = gateSlugs();
+  const i = slugs.indexOf(slug);
+  if (!m || i < 0) return;
+  const top = scrollFromProgress(gateStops(slugs.length)[i]!, m.range);
+  if (Math.abs(window.scrollY - top) < 2) return;
+  window.scrollTo({ top, behavior: opts.instant || prefersReducedMotion() ? 'instant' : 'smooth' });
+}
+
+/** '#projects', '#projects/buildmypc'. Instant scroll, no history entry; a project hash lands at its gate. Returns the parse so the UI can open a panel for `sub`. */
 export function openDeepLink(hash: string): ParsedHash | null {
   const parsed = parseHash(hash, getDriverMetrics()?.layout);
-  if (parsed) goToChapter(parsed.slug, { instant: true });
+  if (!parsed) return null;
+  goToChapter(parsed.slug, { instant: true, sub: parsed.sub });
+  if (parsed.slug === 'projects' && parsed.sub) goToGate(parsed.sub, { instant: true });
   return parsed;
 }
 
@@ -83,14 +102,28 @@ export function openDeepLink(hash: string): ParsedHash | null {
  */
 export function startNavigation(): () => void {
   const onPop = () => {
-    const parsed = parseHash(location.hash, getDriverMetrics()?.layout);
-    if (parsed) goToChapter(parsed.slug, { push: false });
+    const m = getDriverMetrics();
+    const parsed = parseHash(location.hash, m?.layout);
+    if (!parsed) return;
+    // Back from a project panel to '#projects' (or between projects) stays where the camera is.
+    if (m && m.layout.chapters[progressStore.getState().chapterIndex]?.slug === parsed.slug) {
+      if (parsed.slug === 'projects' && parsed.sub) goToGate(parsed.sub);
+      return;
+    }
+    goToChapter(parsed.slug, { push: false, sub: parsed.sub });
+    if (parsed.slug === 'projects' && parsed.sub) goToGate(parsed.sub, { instant: true });
   };
 
   const onFocusIn = (e: FocusEvent) => {
     const m = getDriverMetrics();
     const section = e.target instanceof Element ? e.target.closest('section[id$="-section"]') : null;
     if (!m || !section) return;
+    // A gate plate (T9): the world comes to that gate's sub-stop.
+    const gate = e.target instanceof Element ? e.target.closest<HTMLElement>('[data-gate]')?.dataset.gate : undefined;
+    if (gate) {
+      goToGate(gate);
+      return;
+    }
     const slug = section.id.slice(0, -'-section'.length);
     const i = chapterIndexBySlug(slug, m.layout);
     if (i >= 0 && i !== progressStore.getState().chapterIndex) goToChapter(slug, { push: false });
@@ -111,9 +144,14 @@ export function startNavigation(): () => void {
     }, HISTORY_DEBOUNCE_MS);
   });
 
+  // The world owns its scroll position: Back from a project panel must not jump to the scroll the entry
+  // was stored with (after Next / Previous that is another gate).
+  const restoration = history.scrollRestoration;
+  history.scrollRestoration = 'manual';
   window.addEventListener('popstate', onPop);
   document.addEventListener('focusin', onFocusIn);
   return () => {
+    history.scrollRestoration = restoration;
     window.removeEventListener('popstate', onPop);
     document.removeEventListener('focusin', onFocusIn);
     unsub();

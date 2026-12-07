@@ -5,6 +5,7 @@ import { WORLD_LAYOUT } from '../../scroll';
 import { modeStore, useMode } from '../../state';
 import { AnchorProjector } from '../camera/AnchorProjector';
 import { CameraRig, createRigState } from '../camera/CameraRig';
+import { createGateCamera } from '../camera/gateCam';
 import { buildCameraPath, missingPlaceAnchors } from '../camera/path';
 import { Atmosphere } from '../environment/Atmosphere';
 import { Blades } from '../environment/Blades';
@@ -70,6 +71,7 @@ export default function WorldCanvas() {
   const budget = tierBudget(tier);
   const path = useMemo(() => buildCameraPath(WORLD_LAYOUT, PLACES), []);
   const rig = useMemo(createRigState, []);
+  const gate = useMemo(() => createGateCamera(WORLD_LAYOUT, PLACES), []);
   const [moving, setMoving] = useState(false);
   const onMoving = useCallback((m: boolean) => setMoving(m), []);
 
@@ -92,7 +94,7 @@ export default function WorldCanvas() {
       >
         <Atmosphere chapters={chapters} />
         {moving && <TierMonitor />}
-        <CameraRig path={path} rig={rig} onMoving={onMoving} />
+        <CameraRig path={path} rig={rig} gate={gate} onMoving={onMoving} />
         <Causeway chapters={chapters} />
         <Blades chapters={chapters} />
         <Dust />

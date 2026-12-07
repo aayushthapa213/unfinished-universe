@@ -1,7 +1,7 @@
 import { lazy, Suspense, useEffect, useRef, useState } from 'react';
-import { LoadingVeil, DocumentFlow, DomStage, ProjectPanel, TopBar, WorldNotice, scrollToHash, useOpenProjectSlug } from '../ui';
+import { LoadingVeil, DocumentFlow, DomStage, GatePlates, ProjectPanel, TopBar, WorldNotice, scrollToHash, useOpenProjectSlug } from '../ui';
 import { getDriverMetrics, openDeepLink, scrollFromProgress, startNavigation, startScrollDriver, WORLD_LAYOUT } from '../scroll';
-import { modeStore, progressStore, useMode } from '../state';
+import { gateStore, modeStore, progressStore, useMode } from '../state';
 import { probeGpu } from './boot';
 import { ErrorBoundary } from './ErrorBoundary';
 
@@ -53,6 +53,9 @@ export function App() {
   const [showWorld, setShowWorld] = useState(false);
   const layout = mode === 'world' && worldReady ? 'world' : 'document';
 
+  // The open project, for the camera (it eases into that gate).
+  useEffect(() => gateStore.getState().setOpened(slug), [slug]);
+
   useEffect(() => {
     document.documentElement.dataset.mode = mode;
     document.documentElement.dataset.layout = layout;
@@ -101,6 +104,7 @@ export function App() {
         <TopBar />
         <DocumentFlow />
         <DomStage active={layout === 'world'} />
+        <GatePlates active={layout === 'world'} />
         <div className="scroll-spacer" aria-hidden="true" style={{ ['--length' as string]: WORLD_LAYOUT.totalLength / 100 }} />
       </div>
       <ProjectPanel slug={slug} background={bg} />

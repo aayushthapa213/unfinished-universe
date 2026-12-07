@@ -90,6 +90,8 @@ h1.chapter-heading { font-size: var(--text-display-size); line-height: var(--tex
 .lead { font-size: var(--text-lead-size); line-height: var(--text-lead-leading); color: var(--text-primary); max-width: var(--measure-narrow); }
 .quote { font-family: var(--font-display); font-size: var(--text-heading-size); line-height: var(--text-heading-leading); max-width: var(--measure-narrow); margin: 0; }
 .plain-list li { padding: var(--space-1) 0; color: var(--text-secondary); }
+.project-list { max-width: var(--measure-reading); }
+.gate-proxies, .gate-only { display: none; }
 .project-item { padding: var(--space-5) 0; border-top: var(--border-hairline) solid var(--border-divider); }
 .project-item .sub-heading { margin-top: var(--space-1); }
 .contact-list { margin-top: var(--space-5); }
@@ -107,6 +109,23 @@ html[data-layout='world'] .chapter-inner {
   max-height: calc(100lvh - 2 * var(--size-topBarHeight) - 2 * var(--space-gutter)); overflow-y: auto;
   padding: var(--space-5); background: var(--color-voidScrim80); border: var(--border-hairline) solid var(--border-divider); border-radius: var(--radius-sm);
 }
+/* T9 gates: each project item is the plate of one 06 gate, placed by GatePlates; the proxy is the pointer-only hit area. */
+html[data-layout='world'] .project-list { max-width: none; }
+html[data-layout='world'] .project-item {
+  position: fixed; left: 0; top: 0; z-index: var(--z-worldText); opacity: 0; pointer-events: none; box-sizing: border-box;
+  width: min(22rem, calc(100vw - 2 * var(--space-gutter))); padding: var(--space-4) var(--space-5);
+  background: var(--color-voidScrim80); border: var(--border-hairline) solid var(--border-divider); border-radius: var(--radius-sm);
+}
+html[data-layout='world'] .project-item .sub-heading { margin-top: var(--space-1); }
+html[data-layout='world'] .project-item p { margin: var(--space-2) 0; }
+html[data-layout='world'] .gate-only { display: inline; }
+html[data-layout='world'] .gate-proxies { display: block; }
+.gate-proxy {
+  position: fixed; left: 0; top: 0; z-index: var(--z-worldText); width: 44px; height: 44px; padding: 0; margin: 0;
+  background: transparent; border: 0; border-radius: var(--radius-sm); cursor: pointer; pointer-events: none;
+}
+.gate-proxy[data-hot='hover'] { outline: 1px solid var(--color-cobalt300); outline-offset: 2px; }
+.gate-proxy[data-hot='focus'] { outline: var(--focus-ring); outline-offset: var(--focus-offset); }
 html[data-layout='world'] .scroll-spacer { height: calc(var(--viewport-h, 100vh) * var(--length)); }
 
 /* Project panel */
@@ -116,6 +135,7 @@ html[data-layout='world'] .scroll-spacer { height: calc(var(--viewport-h, 100vh)
 .panel-top { position: sticky; top: 0; display: flex; justify-content: flex-end; padding: var(--space-3) var(--space-gutter); background: var(--bg-surface); }
 .panel-close { width: var(--size-hitTargetMin); font-size: 1.5rem; padding: 0; }
 .panel-body { padding: 0 var(--space-gutter) var(--space-9); }
+.panel-steps { display: flex; flex-wrap: wrap; gap: var(--space-3); margin-top: var(--space-8); padding-top: var(--space-5); border-top: var(--border-hairline) solid var(--border-divider); }
 .panel-links { display: flex; gap: var(--space-5); }
 .panel-block .plain-list li { color: var(--text-primary); }
 .chip-list { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-bottom: var(--space-3); }
@@ -133,3 +153,6 @@ html[data-layout='world'] .scroll-spacer { height: calc(var(--viewport-h, 100vh)
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition-duration: 0ms !important; animation-duration: 0ms !important; scroll-behavior: auto !important; }
 }
+
+@media (prefers-reduced-motion: reduce) { .panel-scrim { animation: panel-cut var(--duration-fast) linear; } }
+@keyframes panel-cut { from { opacity: 0; } to { opacity: 1; } }

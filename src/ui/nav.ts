@@ -1,7 +1,7 @@
 import { useEffect, useState, useSyncExternalStore } from 'react';
 import { publicContent } from '../content/content';
 import { CHAPTERS } from '../content';
-import { goToChapter, parseHash, WORLD_LAYOUT } from '../scroll';
+import { goToChapter, goToGate, parseHash, WORLD_LAYOUT } from '../scroll';
 import { modeStore, useMode, useProgress } from '../state';
 
 const HASH_EVENT = 'uu:hash';
@@ -59,8 +59,19 @@ export function useOpenProjectSlug(): string | null {
 }
 
 export function openProject(slug: string): void {
+  // World layout: the URL follows the reading position only after it settles. The entry Back returns to
+  // must already name the projects chapter, or Back would carry the visitor to a stale chapter.
+  if (isWorldLayout() && location.hash !== '#projects') history.replaceState(null, '', '#projects');
   history.pushState({ uuPanel: true }, '', `#projects/${slug}`);
   window.dispatchEvent(new Event(HASH_EVENT));
+  if (isWorldLayout()) goToGate(slug, { instant: true }); // the camera's sub-stop is that gate
+}
+
+/** Next / Previous project in the open panel: replaceState, so Back still closes the panel in one step (T9). */
+export function stepProject(slug: string): void {
+  history.replaceState(history.state, '', `#projects/${slug}`);
+  window.dispatchEvent(new Event(HASH_EVENT));
+  if (isWorldLayout()) goToGate(slug);
 }
 
 export function closeProject(): void {

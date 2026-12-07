@@ -78,13 +78,16 @@ test('scrolling / moves the camera along +x with flat dwell holds', async ({ pag
     for (let k = 0; k < 3; k++) expect(c[k]).toBeCloseTo(d1[k]!, 3);
   }
 
-  // Further along: the wide projects dwell holds too, and x has kept increasing.
+  // Further along: the projects dwell starts at its overview pose; from there the camera follows the gate
+  // sub-stops (T9), which stay within the colonnade and nearer the gates than the overview.
   const p = chapters[PROJECTS]!;
-  for (const f of [0.1, 0.9]) {
-    await toProgress(page, p.dwellStart + (p.dwellEnd - p.dwellStart) * f);
-    const c = await settled(page);
-    expect(c[0]).toBeCloseTo(d5[0], 3);
-  }
+  await toProgress(page, p.dwellStart);
+  const c0 = await settled(page);
+  for (let k = 0; k < 3; k++) expect(c0[k]).toBeCloseTo(d5[k]!, 3);
+  await toProgress(page, p.progress);
+  const c1 = await settled(page);
+  expect(Math.abs(c1[0] - d5[0])).toBeLessThan(8);
+  expect(c1[2]).toBeLessThan(d5[2]!);
 });
 
 test('/#projects: the first rendered frame is the projects dwell pose (no fly-through)', async ({ page }) => {
@@ -92,11 +95,16 @@ test('/#projects: the first rendered frame is the projects dwell pose (no fly-th
   const first = await page.evaluate(() => (window as unknown as { __uuWorld: Hook }).__uuWorld.first());
   const d5 = await dwell(page, PROJECTS);
   expect(first).not.toBeNull();
-  for (let k = 0; k < 3; k++) expect(first![k]).toBeCloseTo(d5[k]!, 3);
+  // The first frame is already the settled gate-framed pose of the projects dwell (T9 sub-stops): no fly-through.
+  const settledPose = await settled(page);
+  for (let k = 0; k < 3; k++) expect(first![k]).toBeCloseTo(settledPose[k]!, 1);
+  expect(Math.abs(first![0] - d5[0])).toBeLessThan(8);
 });
 
 test('anchorStore receives screen positions for the mounted places', async ({ page }) => {
   await openWorld(page, '/#projects');
+  await toProgress(page, chapters[PROJECTS]!.dwellStart); // the overview pose shows the whole colonnade
+  await settled(page);
   await expect
     .poll(() => page.evaluate(() => (window as unknown as { __uuWorld: Hook }).__uuWorld.anchor('projects.main')?.visible))
     .toBe(true);
@@ -131,5 +139,5 @@ test('WebGL context loss falls back to lite at the same chapter, and Restore 3D 
   await expect(page.locator('html')).toHaveAttribute('data-layout', 'world');
   const c = await settled(page);
   const d5 = await dwell(page, PROJECTS);
-  expect(c[0]).toBeCloseTo(d5[0], 3);
+  expect(Math.abs(c[0] - d5[0])).toBeLessThan(8);
 });

@@ -21,7 +21,7 @@ interface Block {
 }
 
 /** Free screen area for text: below the top bar, right of the rail, above the bottom bar. Read on start and resize only. */
-interface Frame {
+export interface Frame {
   left: number;
   top: number;
   right: number;
@@ -31,7 +31,7 @@ interface Frame {
 const clamp = (x: number, lo: number, hi: number) => Math.max(lo, Math.min(x, hi));
 const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
 
-function readFrame(doc: Document): Frame {
+export function readFrame(doc: Document): Frame {
   const win = doc.defaultView!;
   const gap = Math.min(48, Math.max(16, win.innerWidth * 0.025));
   const edge = (sel: string, side: 'bottom' | 'right' | 'top') => {
