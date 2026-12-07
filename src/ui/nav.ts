@@ -1,0 +1,100 @@
+import { useEffect, useState, useSyncExternalStore } from 'react';
+import { publicContent } from '../content/content';
+import { CHAPTERS } from '../content';
+import { goToChapter, parseHash } from '../scroll';
+import { modeStore } from '../state';
+
+const HASH_EVENT = 'uu:hash';
+
+export const sectionId = (slug: string) => `${slug}-section`;
+const isWorldLayout = () => document.documentElement.dataset.layout === 'world';
+
+/** Scrolls to a chapter. Document layout: native scroll. World layout: the scroll module's travel or cut. */
+export function navigateTo(slug: string, opts: { push?: boolean; instant?: boolean } = {}): void {
+  const push = opts.push ?? true;
+  if (isWorldLayout()) {
+    goToChapter(slug, { push, instant: opts.instant });
+    return;
+  }
+  const el = document.getElementById(sectionId(slug));
+  if (!el) return;
+  const url = `#${slug}`;
+  if (location.hash !== url) history[push ? 'pushState' : 'replaceState'](null, '', url);
+  const smooth = !opts.instant && !modeStore.getState().reducedMotion;
+  el.scrollIntoView({ behavior: smooth ? 'smooth' : 'instant', block: 'start' });
+  window.dispatchEvent(new Event(HASH_EVENT));
+}
+
+/** Document layout only: put the section named by the current hash in view. No history entry. */
+export function scrollToHash(): void {
+  const parsed = parseHash(location.hash);
+  const el = parsed ? document.getElementById(sectionId(parsed.slug)) : null;
+  if (!el) return;
+  const r = el.getBoundingClientRect();
+  // Already on screen (e.g. a panel closing back to '#projects'): leave the reading position alone.
+  if (r.top < window.innerHeight * 0.5 && r.bottom > window.innerHeight * 0.25) return;
+  el.scrollIntoView({ behavior: 'instant', block: 'start' });
+}
+
+const subscribeHash = (fn: () => void) => {
+  window.addEventListener('popstate', fn);
+  window.addEventListener('hashchange', fn);
+  window.addEventListener(HASH_EVENT, fn);
+  return () => {
+    window.removeEventListener('popstate', fn);
+    window.removeEventListener('hashchange', fn);
+    window.removeEventListener(HASH_EVENT, fn);
+  };
+};
+
+/** Slug of the project named by `#projects/<slug>`, or null. Unknown slugs are null. */
+export function projectSlugFromHash(hash: string): string | null {
+  const parsed = parseHash(hash);
+  if (parsed?.slug !== 'projects' || !parsed.sub) return null;
+  return publicContent.projects.some((p) => p.slug === parsed.sub) ? parsed.sub : null;
+}
+
+export function useOpenProjectSlug(): string | null {
+  return useSyncExternalStore(subscribeHash, () => projectSlugFromHash(location.hash), () => null);
+}
+
+export function openProject(slug: string): void {
+  history.pushState({ uuPanel: true }, '', `#projects/${slug}`);
+  window.dispatchEvent(new Event(HASH_EVENT));
+}
+
+export function closeProject(): void {
+  if ((history.state as { uuPanel?: boolean } | null)?.uuPanel) {
+    history.back();
+  } else {
+    history.replaceState(null, '', '#projects');
+    window.dispatchEvent(new Event(HASH_EVENT));
+  }
+}
+
+/** The chapter nearest the reading line. Document layout; the world layout reads progressStore (T6). */
+export function useCurrentChapter(): string {
+  const [slug, setSlug] = useState<string>(CHAPTERS[0]?.slug ?? '');
+  useEffect(() => {
+    const visible = new Map<string, number>();
+    const io = new IntersectionObserver(
+      (entries) => {
+        for (const e of entries) {
+          const s = (e.target as HTMLElement).dataset.chapter ?? '';
+          if (e.isIntersecting) visible.set(s, e.intersectionRatio);
+          else visible.delete(s);
+        }
+        const first = CHAPTERS.find((c) => visible.has(c.slug));
+        if (first) setSlug(first.slug);
+      },
+      // A thin band at the upper third of the viewport: the section crossing it is current.
+      { rootMargin: '-30% 0px -65% 0px', threshold: [0, 1] },
+    );
+    for (const c of CHAPTERS) {
+      const el = document.getElementById(sectionId(c.slug));
+      if (el) io.observe(el);
+    }
+    return () => io.disconnect();
+  }, []);
+  return slug;
+}
