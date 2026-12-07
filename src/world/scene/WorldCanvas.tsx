@@ -6,13 +6,18 @@ import { modeStore, useMode } from '../../state';
 import { AnchorProjector } from '../camera/AnchorProjector';
 import { CameraRig, createRigState } from '../camera/CameraRig';
 import { buildCameraPath, missingPlaceAnchors } from '../camera/path';
+import { Atmosphere } from '../environment/Atmosphere';
+import { Blades } from '../environment/Blades';
 import { Causeway } from '../environment/Causeway';
-import { PALETTE } from '../environment/materials';
+import { Dust } from '../environment/Dust';
+import { disposeWorldMaterials } from '../environment/materials';
 import { PLACES } from '../places';
+import { Seed } from '../seed/Seed';
 import { onContextLost } from './contextLoss';
 import { DevHook } from './DevHook';
 import { PlaceWindow } from './PlaceWindow';
-import { stepTier, tierBudget } from './tiers';
+import { StatsOverlay } from './StatsOverlay';
+import { stepTier, tierBudget, tierPin } from './tiers';
 
 /** Marks the world ready after its first rendered frame; the shell then switches `data-layout` to world. */
 function WorldReady() {
@@ -46,7 +51,7 @@ function TierMonitor() {
   const flips = useRef(0);
   const tier = useMode((s) => s.tier);
   const step = (dir: -1 | 1) => {
-    if (flips.current > 3) return; // flip-flopping: settle where we are
+    if (flips.current > 3 || tierPin.pinned) return; // flip-flopping: settle where we are
     if (dir === 1 && inclined.current) return;
     const s = modeStore.getState();
     const next = stepTier(s.tier, dir);
@@ -59,7 +64,7 @@ function TierMonitor() {
   return <PerformanceMonitor iterations={6} bounds={tierBudget(tier).bounds} onDecline={() => step(-1)} onIncline={() => step(1)} />;
 }
 
-/** Lazy world chunk: one canvas, one causeway, places mounted around the current chapter (BLUEPRINT 2.2). */
+/** Lazy world chunk: one canvas, the Fogbound Causeway, places mounted around the current chapter, the seed (BLUEPRINT 2.2). */
 export default function WorldCanvas() {
   const tier = useMode((s) => s.tier);
   const budget = tierBudget(tier);
@@ -73,6 +78,9 @@ export default function WorldCanvas() {
     const missing = missingPlaceAnchors(WORLD_LAYOUT, PLACES);
     if (missing.length) console.warn('world-layout: places lack their main anchor:', missing.join(', '));
   }, []);
+  // Shared materials, textures and geometries live as long as the world (BLUEPRINT 5.3).
+  useEffect(() => () => disposeWorldMaterials(), []);
+  const chapters = WORLD_LAYOUT.chapters.length;
 
   return (
     <div className="world-stage" aria-hidden="true">
@@ -82,18 +90,19 @@ export default function WorldCanvas() {
         gl={{ antialias: budget.antialias, powerPreference: 'high-performance' }}
         camera={{ fov: 40, near: 0.1, far: 300 }}
       >
-        <color attach="background" args={[PALETTE.void]} />
-        <fog attach="fog" args={[PALETTE.fog, 30, 120]} />
-        <hemisphereLight args={['#879FF6', PALETTE.void, 1.4]} />
-        {budget.directionalLight && <directionalLight position={[-20, 30, 20]} intensity={0.8} color="#F1F0EA" />}
+        <Atmosphere chapters={chapters} />
         {moving && <TierMonitor />}
         <CameraRig path={path} rig={rig} onMoving={onMoving} />
-        <Causeway chapters={WORLD_LAYOUT.chapters.length} />
+        <Causeway chapters={chapters} />
+        <Blades chapters={chapters} />
+        <Dust />
         <PlaceWindow layout={WORLD_LAYOUT} places={PLACES} />
+        <Seed />
         <AnchorProjector layout={WORLD_LAYOUT} places={PLACES} dwell={path.dwell} />
         <ContextLossGuard />
         <WorldReady />
         {import.meta.env.DEV && <DevHook path={path} rig={rig} />}
+        {import.meta.env.DEV && <StatsOverlay />}
       </Canvas>
     </div>
   );

@@ -1,15 +1,31 @@
-import { greyMaterials } from '../../environment/materials';
+import { worldMaterials } from '../../environment/materials';
 import type { PlaceProps } from '../../types';
+import { FIRST_BLADE, firstBladeEdge } from './shape';
 
+const [rimFrom, rimTo] = firstBladeEdge(-1, 7.4);
+const rimLen = Math.hypot(rimTo[0] - rimFrom[0], rimTo[1] - rimFrom[1]);
+const rimAngle = Math.atan2(rimTo[0] - rimFrom[0], rimTo[1] - rimFrom[1]);
+
+/** The Still Point: empty void, the end of the path, and the first blade rising out of the fog. */
 export default function Beginning({ origin }: PlaceProps) {
-  const m = greyMaterials();
+  const r = worldMaterials();
+  const { base, width, height, depth } = FIRST_BLADE;
   return (
     <group position={origin}>
-      <mesh position={[3, 3, -1]} material={m.stoneLight} dispose={null}>
-        <boxGeometry args={[0.4, 6, 0.4]} />
-      </mesh>
-      <mesh position={[0, 0.1, 0]} material={m.stone} dispose={null}>
-        <boxGeometry args={[6, 0.2, 5]} />
+      <mesh
+        position={base}
+        scale={[width, height, depth]}
+        geometry={r.geometries.blade}
+        material={r.materials.blade}
+        dispose={null}
+      />
+      {/* Cobalt rim on the edge facing away from the key light (CREATIVE-DIRECTION 6.2). */}
+      <mesh
+        position={[2 * base[0] - (rimFrom[0] + rimTo[0]) / 2, (rimFrom[1] + rimTo[1]) / 2, rimFrom[2]]}
+        rotation={[0, 0, rimAngle]}
+        material={r.materials.cobalt}
+      >
+        <boxGeometry args={[0.025, rimLen, 0.025]} />
       </mesh>
     </group>
   );

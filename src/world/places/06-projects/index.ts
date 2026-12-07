@@ -4,7 +4,7 @@ import type { PlaceDefinition, Vec3 } from '../../types';
 import { GATE_HEIGHT } from './gate';
 import { GATEWAYS } from './gateways';
 
-/** The Gateways: one placeholder gate per public project (T9 makes them interactive). Grey box; final art is T7. */
+/** The Gateways: a colonnade with one gate per public project (T9 makes them interactive). Procedural, T7. */
 export const place: PlaceDefinition = {
   chapterId: '06',
   origin: originForIndex(5),
@@ -14,6 +14,7 @@ export const place: PlaceDefinition = {
     ...Object.fromEntries(
       GATEWAYS.map((g): [string, Vec3] => [g.anchor, [g.position[0], GATE_HEIGHT + 0.6, g.position[2]]]),
     ),
+    ...Object.fromEntries(GATEWAYS.map((g): [string, Vec3] => [g.keystoneAnchor, g.keystone])),
   },
   Component: lazy(() => import('./Place')),
 };

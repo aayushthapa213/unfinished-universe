@@ -35,15 +35,20 @@ const toProgress = (page: Page, p: number) =>
     window.scrollTo({ top: p * range, behavior: 'instant' });
   }, p);
 
-/** Camera position once it stops moving. */
+/**
+ * Camera position once it stops moving: unchanged over three samples (360 ms), so a slow SwiftShader frame
+ * (60-75 ms with the T7 environment) between the scroll and the first camera move does not read as settled.
+ */
 const settled = (page: Page) =>
   page.evaluate(async () => {
     const h = (window as unknown as { __uuWorld: Hook }).__uuWorld;
     let prev: Xyz | null = null;
+    let still = 0;
     for (let i = 0; i < 120; i++) {
       await new Promise((r) => setTimeout(r, 120));
       const c = h.camera();
-      if (prev && c.every((v, k) => Math.abs(v - prev![k]!) < 1e-4)) return c;
+      still = prev && c.every((v, k) => Math.abs(v - prev![k]!) < 1e-4) ? still + 1 : 0;
+      if (still >= 3) return c;
       prev = c;
     }
     throw new Error('camera did not settle');

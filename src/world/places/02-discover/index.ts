@@ -2,7 +2,7 @@ import { lazy } from 'react';
 import { DEFAULT_VIEW_POSE, originForIndex } from '../../environment/placement';
 import type { PlaceDefinition } from '../../types';
 
-/** The Listening Arch. Grey box; final art is T7. */
+/** The Listening Arch (procedural, T7). */
 export const place: PlaceDefinition = {
   chapterId: '02',
   origin: originForIndex(1),

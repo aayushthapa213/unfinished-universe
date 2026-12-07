@@ -40,6 +40,9 @@ const T2: TierBudget = { ...T1, dpr: [1, 1.5], drawCalls: 120, triangles: 400_00
   parallax: true, occlusion: true, directionalLight: true, antialias: true, damping: 6, bounds: DESKTOP_BOUNDS };
 const T3: TierBudget = { ...T2, dpr: [1, 2], drawCalls: 200, triangles: 800_000, dust: 1000, fogSheets: 6 };
 
+/** Dev only: the dev hook pins the tier (stats screenshots), and runtime stepping then leaves it alone. */
+export const tierPin = { pinned: false };
+
 export const TIER_BUDGETS: Readonly<Record<Tier, TierBudget>> = { 0: T1, 1: T1, 2: T2, 3: T3 };
 
 export function tierBudget(tier: Tier): TierBudget {
