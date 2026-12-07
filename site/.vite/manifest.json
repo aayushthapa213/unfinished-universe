@@ -1,0 +1,91 @@
+{
+  "index.html": {
+    "file": "assets/index-BbPjzeAg.js",
+    "name": "index",
+    "src": "index.html",
+    "isEntry": true,
+    "dynamicImports": [
+      "src/world/index.ts"
+    ],
+    "css": [
+      "assets/index-C6YOqk6u.css"
+    ]
+  },
+  "src/world/index.ts": {
+    "file": "assets/world-CAecONHe.js",
+    "name": "world",
+    "src": "src/world/index.ts",
+    "isDynamicEntry": true,
+    "imports": [
+      "index.html"
+    ],
+    "dynamicImports": [
+      "src/world/places/01-beginning/Place.tsx",
+      "src/world/places/02-discover/Place.tsx",
+      "src/world/places/03-journey/Place.tsx",
+      "src/world/places/04-curiosity/Place.tsx",
+      "src/world/places/05-build/Place.tsx",
+      "src/world/places/06-projects/Place.tsx"
+    ]
+  },
+  "src/world/places/01-beginning/Place.tsx": {
+    "file": "assets/Place-D-eokThD.js",
+    "name": "Place",
+    "src": "src/world/places/01-beginning/Place.tsx",
+    "isDynamicEntry": true,
+    "imports": [
+      "src/world/index.ts",
+      "index.html"
+    ]
+  },
+  "src/world/places/02-discover/Place.tsx": {
+    "file": "assets/Place-y65tHzsr.js",
+    "name": "Place",
+    "src": "src/world/places/02-discover/Place.tsx",
+    "isDynamicEntry": true,
+    "imports": [
+      "index.html",
+      "src/world/index.ts"
+    ]
+  },
+  "src/world/places/03-journey/Place.tsx": {
+    "file": "assets/Place-DRTu9MXX.js",
+    "name": "Place",
+    "src": "src/world/places/03-journey/Place.tsx",
+    "isDynamicEntry": true,
+    "imports": [
+      "src/world/index.ts",
+      "index.html"
+    ]
+  },
+  "src/world/places/04-curiosity/Place.tsx": {
+    "file": "assets/Place-HcPo9Aim.js",
+    "name": "Place",
+    "src": "src/world/places/04-curiosity/Place.tsx",
+    "isDynamicEntry": true,
+    "imports": [
+      "src/world/index.ts",
+      "index.html"
+    ]
+  },
+  "src/world/places/05-build/Place.tsx": {
+    "file": "assets/Place-B11Tj1pD.js",
+    "name": "Place",
+    "src": "src/world/places/05-build/Place.tsx",
+    "isDynamicEntry": true,
+    "imports": [
+      "src/world/index.ts",
+      "index.html"
+    ]
+  },
+  "src/world/places/06-projects/Place.tsx": {
+    "file": "assets/Place-B4Dh-rbR.js",
+    "name": "Place",
+    "src": "src/world/places/06-projects/Place.tsx",
+    "isDynamicEntry": true,
+    "imports": [
+      "src/world/index.ts",
+      "index.html"
+    ]
+  }
+}
