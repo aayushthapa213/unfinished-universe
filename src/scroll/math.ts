@@ -80,6 +80,31 @@ export function pathUFromProgress(progress: number, layout: WorldLayout, opts: P
   return u(k - 1) + (u(k) - u(k - 1)) * smoothstep(loc.local);
 }
 
+/** Share of a travel gap over which a chapter's text fades, at each end (BLUEPRINT 3.5). */
+export const TEXT_FADE = 0.3;
+
+/**
+ * Opacity of chapter `i`'s world text at `progress` (BLUEPRINT 3.5): 1 inside its dwell, fading out over
+ * the first 30% of the following travel and in over the last 30% of the preceding one, 0 elsewhere.
+ * `cut` (reduced motion): no fades, the nearest chapter's text is shown and the rest is hidden.
+ */
+export function chapterOpacity(progress: number, layout: WorldLayout, i: number, cut = false): number {
+  const cs = layout.chapters;
+  const c = cs[i];
+  if (!c) return 0;
+  const p = clamp01(progress);
+  if (cut) return locate(p, layout).chapterIndex === i ? 1 : 0;
+  if (p >= c.dwellStart && p <= c.dwellEnd) return 1;
+  if (p < c.dwellStart) {
+    const prev = cs[i - 1];
+    if (!prev) return 1; // before the first dwell
+    return clamp01(((p - prev.dwellEnd) / (c.dwellStart - prev.dwellEnd) - (1 - TEXT_FADE)) / TEXT_FADE);
+  }
+  const next = cs[i + 1];
+  if (!next) return 1; // after the last dwell
+  return clamp01(1 - (p - c.dwellEnd) / (next.dwellStart - c.dwellEnd) / TEXT_FADE);
+}
+
 /** Scroll target for a chapter: its dwell centre. Throws on an unknown slug. */
 export function scrollYForChapter(slug: string, layout: WorldLayout, range: number): number {
   const i = chapterIndexBySlug(slug, layout);

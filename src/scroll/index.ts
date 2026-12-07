@@ -2,6 +2,8 @@ export { PLACEHOLDER_LAYOUT, WORLD_LAYOUT, LayoutError, loadWorldLayout, validat
 export type { ChapterLayout, WorldLayout } from './layout';
 export {
   chapterIndexBySlug,
+  chapterOpacity,
+  TEXT_FADE,
   locate,
   pathUFromProgress,
   progressFromScroll,

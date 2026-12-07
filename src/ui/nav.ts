@@ -1,8 +1,8 @@
 import { useEffect, useState, useSyncExternalStore } from 'react';
 import { publicContent } from '../content/content';
 import { CHAPTERS } from '../content';
-import { goToChapter, parseHash } from '../scroll';
-import { modeStore } from '../state';
+import { goToChapter, parseHash, WORLD_LAYOUT } from '../scroll';
+import { modeStore, useMode, useProgress } from '../state';
 
 const HASH_EVENT = 'uu:hash';
 
@@ -72,8 +72,18 @@ export function closeProject(): void {
   }
 }
 
-/** The chapter nearest the reading line. Document layout; the world layout reads progressStore (T6). */
+/**
+ * The current chapter. Document layout: the section nearest the reading line. World layout: the scroll
+ * driver's chapter (sections are fixed plates there, so the observer cannot tell). Re-renders on chapter change only.
+ */
 export function useCurrentChapter(): string {
+  const world = useMode((s) => s.mode === 'world' && s.worldReady);
+  const worldSlug = useProgress((s) => WORLD_LAYOUT.chapters[s.chapterIndex]?.slug);
+  const docSlug = useDocumentChapter();
+  return (world && worldSlug) || docSlug;
+}
+
+function useDocumentChapter(): string {
   const [slug, setSlug] = useState<string>(CHAPTERS[0]?.slug ?? '');
   useEffect(() => {
     const visible = new Map<string, number>();

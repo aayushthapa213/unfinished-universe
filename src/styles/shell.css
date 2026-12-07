@@ -97,11 +97,21 @@ h1.chapter-heading { font-size: var(--text-display-size); line-height: var(--tex
 .contact-row .meta-label { width: 5.5rem; }
 .contact-row .text-link { font-size: var(--text-lead-size); overflow-wrap: anywhere; display: inline-flex; align-items: center; min-height: var(--size-hitTargetMin); }
 .scroll-spacer { height: 0; }
+/* World layout: the same chapter blocks become text plates pinned to world anchors by DomStage (BLUEPRINT 3.5).
+   Faded plates keep their place in the accessibility tree and stay focusable. */
+html[data-layout='world'] #content { padding: 0; }
+html[data-layout='world'] .chapter { padding: 0; border: 0; }
+html[data-layout='world'] .chapter-inner {
+  position: fixed; left: 0; top: 0; z-index: var(--z-worldText); opacity: 0;
+  box-sizing: border-box; width: min(calc(var(--measure-narrow) + 2 * var(--space-5)), calc(100vw - 2 * var(--space-gutter)));
+  max-height: calc(100lvh - 2 * var(--size-topBarHeight) - 2 * var(--space-gutter)); overflow-y: auto;
+  padding: var(--space-5); background: var(--color-voidScrim80); border: var(--border-hairline) solid var(--border-divider); border-radius: var(--radius-sm);
+}
 html[data-layout='world'] .scroll-spacer { height: calc(var(--viewport-h, 100vh) * var(--length)); }
 
 /* Project panel */
 .panel-scrim { position: fixed; inset: 0; z-index: var(--z-panel); background: var(--color-voidScrim60); display: flex; justify-content: flex-end; }
-.panel { width: 100%; background: var(--bg-surface); overflow-y: auto; overscroll-behavior: contain; display: flex; flex-direction: column; }
+.panel { width: 100%; background: var(--bg-surface); overflow-y: auto; display: flex; flex-direction: column; }
 @media (min-width: 64rem) { .panel { max-width: var(--size-panelMaxWidth); border-left: var(--border-hairline) solid var(--border-divider); } }
 .panel-top { position: sticky; top: 0; display: flex; justify-content: flex-end; padding: var(--space-3) var(--space-gutter); background: var(--bg-surface); }
 .panel-close { width: var(--size-hitTargetMin); font-size: 1.5rem; padding: 0; }

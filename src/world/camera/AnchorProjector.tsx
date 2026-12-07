@@ -1,11 +1,12 @@
 import { useFrame, useThree } from '@react-three/fiber';
 import { useMemo } from 'react';
-import { Matrix4, Vector3 } from 'three';
+import { Matrix4, PerspectiveCamera, Vector3 } from 'three';
 import type { WorldLayout } from '../../scroll';
 import { anchorStore, progressStore } from '../../state';
 import type { AnchorScreen } from '../../state';
 import { inPlaceWindow } from '../scene/window';
 import type { PlaceDefinition } from '../types';
+import type { Pose } from './path';
 
 /** Anchors farther than this outside the viewport (fraction of its size) count as not visible (BLUEPRINT 3.5). */
 const MARGIN = 0.1;
@@ -24,7 +25,16 @@ interface Entry {
  * Projects the anchors of mounted places to CSS px and writes anchorStore, once per rendered frame and
  * only when the camera, the viewport or the place window changed. No React state, no per-frame allocation.
  */
-export function AnchorProjector({ layout, places }: { layout: WorldLayout; places: readonly PlaceDefinition[] }) {
+export function AnchorProjector({
+  layout,
+  places,
+  dwell,
+}: {
+  layout: WorldLayout;
+  places: readonly PlaceDefinition[];
+  /** Absolute dwell pose per chapter, for the dwell-lock position (BLUEPRINT 3.5). */
+  dwell: readonly Pose[];
+}) {
   const camera = useThree((s) => s.camera);
   const entries = useMemo<Entry[]>(
     () =>
@@ -40,12 +50,34 @@ export function AnchorProjector({ layout, places }: { layout: WorldLayout; place
       }),
     [layout, places],
   );
-  const last = useMemo(() => ({ matrix: new Matrix4(), w: -1, h: -1, chapter: -1, v: new Vector3() }), []);
+  const last = useMemo(
+    () => ({ matrix: new Matrix4(), w: -1, h: -1, chapter: -1, v: new Vector3(), entries: null as Entry[] | null, probe: new PerspectiveCamera() }),
+    [],
+  );
 
   useFrame(({ size }) => {
     camera.updateMatrixWorld();
     const chapter = progressStore.getState().chapterIndex;
-    if (last.matrix.equals(camera.matrixWorld) && last.w === size.width && last.h === size.height && last.chapter === chapter) return;
+    const resized = last.w !== size.width || last.h !== size.height || last.entries !== entries;
+    if (!resized && last.matrix.equals(camera.matrixWorld) && last.chapter === chapter) return;
+    if (resized) {
+      // Dwell-lock positions depend only on the dwell pose and the viewport: computed once per size.
+      last.entries = entries;
+      const probe = last.probe;
+      if (camera instanceof PerspectiveCamera) probe.copy(camera, false);
+      probe.aspect = size.width / Math.max(1, size.height);
+      probe.updateProjectionMatrix();
+      for (const e of entries) {
+        const pose = dwell[e.chapterIndex];
+        if (!pose) continue;
+        probe.position.copy(pose.eye);
+        probe.lookAt(pose.target);
+        probe.updateMatrixWorld();
+        last.v.copy(e.world).project(probe);
+        e.screen.dwellX = ((last.v.x + 1) / 2) * size.width;
+        e.screen.dwellY = ((1 - last.v.y) / 2) * size.height;
+      }
+    }
     last.matrix.copy(camera.matrixWorld);
     last.w = size.width;
     last.h = size.height;

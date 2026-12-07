@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import type { ChapterMeta } from '../content';
 import { ChapterMarker } from './ChapterMarker';
+import { placeAnchorFor } from './DomStage';
 import { sectionId } from './nav';
 
 interface Props {
@@ -17,7 +18,8 @@ export function ChapterSection({ chapter, heading, level = 2, children }: Props)
   const Heading = level === 1 ? 'h1' : 'h2';
   return (
     <section id={sectionId(chapter.slug)} aria-labelledby={chapter.headingId} data-chapter={chapter.slug} className="chapter">
-      <div className="chapter-inner">
+      {/* The text block DomStage pins to its world anchor in the world layout (BLUEPRINT 3.5). */}
+      <div className="chapter-inner" data-anchor={placeAnchorFor(chapter.slug)}>
         <ChapterMarker chapter={chapter} />
         <Heading id={chapter.headingId} className="chapter-heading">
           {heading ?? chapter.title}

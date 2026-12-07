@@ -4,6 +4,9 @@ export interface AnchorScreen {
   y: number;
   scale: number;
   visible: boolean;
+  /** Where the anchor sits on screen with the camera at its chapter's dwell pose (BLUEPRINT 3.5 dwell lock). */
+  dwellX?: number;
+  dwellY?: number;
 }
 
 export interface AnchorStore {

@@ -3,6 +3,7 @@ export { ChapterRail } from './ChapterRail';
 export { ChapterSection } from './ChapterSection';
 export { Contact } from './Contact';
 export { DocumentFlow } from './DocumentFlow';
+export { DomStage, startDomStage, placeAnchorFor } from './DomStage';
 export { LiteToggle } from './LiteToggle';
 export { LoadingVeil } from './LoadingVeil';
 export { ProjectPanel } from './ProjectPanel';

@@ -1,5 +1,5 @@
 import { lazy, Suspense, useEffect, useRef, useState } from 'react';
-import { LoadingVeil, DocumentFlow, ProjectPanel, TopBar, WorldNotice, scrollToHash, useOpenProjectSlug } from '../ui';
+import { LoadingVeil, DocumentFlow, DomStage, ProjectPanel, TopBar, WorldNotice, scrollToHash, useOpenProjectSlug } from '../ui';
 import { getDriverMetrics, openDeepLink, scrollFromProgress, startNavigation, startScrollDriver, WORLD_LAYOUT } from '../scroll';
 import { modeStore, progressStore, useMode } from '../state';
 import { probeGpu } from './boot';
@@ -100,6 +100,7 @@ export function App() {
       <div id="app-bg" ref={bg}>
         <TopBar />
         <DocumentFlow />
+        <DomStage active={layout === 'world'} />
         <div className="scroll-spacer" aria-hidden="true" style={{ ['--length' as string]: WORLD_LAYOUT.totalLength / 100 }} />
       </div>
       <ProjectPanel slug={slug} background={bg} />

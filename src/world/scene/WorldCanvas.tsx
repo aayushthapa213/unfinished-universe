@@ -90,7 +90,7 @@ export default function WorldCanvas() {
         <CameraRig path={path} rig={rig} onMoving={onMoving} />
         <Causeway chapters={WORLD_LAYOUT.chapters.length} />
         <PlaceWindow layout={WORLD_LAYOUT} places={PLACES} />
-        <AnchorProjector layout={WORLD_LAYOUT} places={PLACES} />
+        <AnchorProjector layout={WORLD_LAYOUT} places={PLACES} dwell={path.dwell} />
         <ContextLossGuard />
         <WorldReady />
         {import.meta.env.DEV && <DevHook path={path} rig={rig} />}
