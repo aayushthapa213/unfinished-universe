@@ -1,6 +1,6 @@
 {
   "index.html": {
-    "file": "assets/index-BbPjzeAg.js",
+    "file": "assets/index-BwS-HWhm.js",
     "name": "index",
     "src": "index.html",
     "isEntry": true,
@@ -12,7 +12,7 @@
     ]
   },
   "src/world/index.ts": {
-    "file": "assets/world-CAecONHe.js",
+    "file": "assets/world-DslkeLKI.js",
     "name": "world",
     "src": "src/world/index.ts",
     "isDynamicEntry": true,
@@ -29,7 +29,7 @@
     ]
   },
   "src/world/places/01-beginning/Place.tsx": {
-    "file": "assets/Place-D-eokThD.js",
+    "file": "assets/Place-B568yGh6.js",
     "name": "Place",
     "src": "src/world/places/01-beginning/Place.tsx",
     "isDynamicEntry": true,
@@ -39,7 +39,7 @@
     ]
   },
   "src/world/places/02-discover/Place.tsx": {
-    "file": "assets/Place-y65tHzsr.js",
+    "file": "assets/Place-CeIsEa0O.js",
     "name": "Place",
     "src": "src/world/places/02-discover/Place.tsx",
     "isDynamicEntry": true,
@@ -49,7 +49,7 @@
     ]
   },
   "src/world/places/03-journey/Place.tsx": {
-    "file": "assets/Place-DRTu9MXX.js",
+    "file": "assets/Place-XliACbZI.js",
     "name": "Place",
     "src": "src/world/places/03-journey/Place.tsx",
     "isDynamicEntry": true,
@@ -59,7 +59,7 @@
     ]
   },
   "src/world/places/04-curiosity/Place.tsx": {
-    "file": "assets/Place-HcPo9Aim.js",
+    "file": "assets/Place-C7xACzWN.js",
     "name": "Place",
     "src": "src/world/places/04-curiosity/Place.tsx",
     "isDynamicEntry": true,
@@ -69,7 +69,7 @@
     ]
   },
   "src/world/places/05-build/Place.tsx": {
-    "file": "assets/Place-B11Tj1pD.js",
+    "file": "assets/Place-DOutT4Uq.js",
     "name": "Place",
     "src": "src/world/places/05-build/Place.tsx",
     "isDynamicEntry": true,
@@ -79,7 +79,7 @@
     ]
   },
   "src/world/places/06-projects/Place.tsx": {
-    "file": "assets/Place-B4Dh-rbR.js",
+    "file": "assets/Place-CGrEiy7x.js",
     "name": "Place",
     "src": "src/world/places/06-projects/Place.tsx",
     "isDynamicEntry": true,

@@ -1,1 +1,0 @@
-import{a as e}from"./world-CAecONHe.js";import{c as t}from"./index-BbPjzeAg.js";var n=t(),r=[0,1,2,3];function i({origin:t}){let i=e();return(0,n.jsx)(`group`,{position:t,children:r.map(e=>(0,n.jsx)(`mesh`,{position:[e*2-3,.3+e*.4,0],material:e===3?i.stone:i.stoneLight,dispose:null,children:(0,n.jsx)(`boxGeometry`,{args:[1.6,.6+e*.8,2]})},e))})}export{i as default};
