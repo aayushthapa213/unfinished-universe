@@ -1,0 +1,104 @@
+import { CHAPTERS } from '../content';
+import { publicContent } from '../content/content';
+import { ChapterSection } from './ChapterSection';
+import { Contact } from './Contact';
+import { openProject } from './nav';
+
+/** Lines for chapters whose places are not built yet. Not facts about Aayush. */
+const PLACEHOLDER = 'This place is still being built.';
+const CONNECT_INVITE = 'Have a problem worth solving, or something you want built? Write to me.';
+
+function Beginning() {
+  const { tagline, workflow } = publicContent.profile;
+  return (
+    <>
+      <p className="lead">{tagline.text}</p>
+      <p>{workflow.text}</p>
+    </>
+  );
+}
+
+function Discover() {
+  const { name, origin, location, status, philosophy } = publicContent.profile;
+  return (
+    <>
+      <p className="lead">{name.text}</p>
+      <ul className="plain-list">
+        <li>{origin.text}</li>
+        <li>{location.text}</li>
+        <li>{status.text}</li>
+      </ul>
+      {philosophy.length > 0 && (
+        <>
+          <h3 className="sub-heading">Philosophy</h3>
+          {philosophy.map((c) => (
+            <p key={c.text} className="quote">
+              {c.text}
+            </p>
+          ))}
+        </>
+      )}
+    </>
+  );
+}
+
+function Projects() {
+  return (
+    <ul className="project-list">
+      {publicContent.projects.map((p) => (
+        <li key={p.slug} className="project-item" data-slug={p.slug}>
+          <p className="meta-label">
+            {p.year} · {p.maturity.level}
+          </p>
+          <h3 className="sub-heading">{p.name}</h3>
+          <p>{p.problem.text}</p>
+          <button
+            type="button"
+            className="btn btn-primary"
+            onClick={() => openProject(p.slug)}
+            aria-label={`Open project: ${p.name}`}
+          >
+            Open project
+          </button>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+function Connect() {
+  return (
+    <>
+      <p className="lead">{CONNECT_INVITE}</p>
+      <Contact />
+    </>
+  );
+}
+
+const BODY: Record<string, () => React.ReactNode> = {
+  beginning: Beginning,
+  discover: Discover,
+  projects: Projects,
+  connect: Connect,
+};
+
+/** All nine chapters as semantic sections in reading order. Always in the DOM; `data-layout` on <html> picks the look. */
+export function DocumentFlow() {
+  return (
+    <main id="content" tabIndex={-1}>
+      {CHAPTERS.map((c) => {
+        const Body = BODY[c.slug];
+        return (
+          <ChapterSection
+            key={c.slug}
+            chapter={c}
+            level={c.slug === 'beginning' ? 1 : 2}
+            heading={c.slug === 'beginning' ? 'The Unfinished Universe' : undefined}
+          >
+            {Body ? <Body /> : <p className="lead">{PLACEHOLDER}</p>}
+          </ChapterSection>
+        );
+      })}
+    </main>
+  );
+}
