@@ -1,0 +1,6 @@
+[
+  { "id": "ai-agents", "label": "AI agents and agentic development workflows", "source": { "key": "captain", "path": ".firstmate/MISSION.md", "note": "Interests line" }, "verified": true },
+  { "id": "full-stack", "label": "Full-stack web development", "source": { "key": "captain", "path": ".firstmate/MISSION.md", "note": "Interests line" }, "verified": true },
+  { "id": "creative-coding", "label": "Creative coding", "source": { "key": "captain", "path": ".firstmate/MISSION.md", "note": "Interests line" }, "verified": true },
+  { "id": "space-science", "label": "Space, astronomy and science", "source": { "key": "captain", "path": ".firstmate/MISSION.md", "note": "Interests line" }, "verified": true }
+]

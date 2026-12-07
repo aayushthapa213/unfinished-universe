@@ -1,0 +1,13 @@
+{
+  "name": { "text": "Aayush Thapa", "source": { "key": "github-profile", "url": "https://github.com/aayushthapa213", "note": "scout-profile.md, Facts: Full name" }, "verified": true },
+  "origin": { "text": "Born and raised in Lamjung, Nepal; studied there up to grade 5.", "source": { "key": "old-site", "url": "https://aayush04.com.np/", "note": "scout-profile.md, Facts: Home origin; captain confirms Lamjung" }, "verified": true },
+  "location": { "text": "Kathmandu, Nepal", "source": { "key": "old-site", "url": "https://aayush04.com.np/", "note": "scout-profile.md, Facts: Location" }, "verified": true },
+  "status": { "text": "Final-semester BCA student", "source": { "key": "old-site", "url": "https://aayush04.com.np/", "note": "scout-profile.md, Facts: Current study; captain: BCA final semester" }, "verified": true },
+  "tagline": { "text": "Agents write the first draft. I make the calls.", "source": { "key": "captain", "path": ".firstmate/HANDOFF.md", "note": "2026-12-07 Q3; also old-site tagline, scout-profile.md, Bio" }, "verified": true },
+  "workflow": { "text": "I design and spec the product, direct AI agent crews to build it, and review and own every decision.", "source": { "key": "captain", "path": ".firstmate/HANDOFF.md", "note": "2026-12-07 Q2" }, "verified": true },
+  "bio": [],
+  "philosophy": [
+    { "text": "Learning, exploring every day and becoming a little better than who I was yesterday.", "source": { "key": "captain", "path": ".firstmate/MISSION.md", "note": "Philosophy line" }, "verified": true }
+  ],
+  "traits": []
+}

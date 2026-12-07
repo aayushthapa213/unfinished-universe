@@ -1,0 +1,86 @@
+[
+  {
+    "slug": "the-lamjung-drop", "name": "The Lamjung Drop", "tier": "flagship", "order": 1, "year": 2026,
+    "source": { "key": "github-repo", "url": "https://github.com/aayushthapa213/the-lamjung-drops-web", "note": "private repo; scout-projects.md 3.1" },
+    "verified": true,
+    "maturity": { "level": "complete", "text": "Public site and sales admin are live, tested and on CI.", "source": { "key": "github-repo", "note": "scout-projects.md 3.1, Maturity" }, "verified": true },
+    "problem": { "text": "A processed drinking-water factory in Lamjung, Nepal has no public web presence, and staff need to record daily offline sales.", "source": { "key": "github-repo", "path": "docs/00-executive-summary.md", "note": "scout-projects.md 3.1, Problem" }, "verified": true },
+    "concept": { "text": "The Lamjung Drop is a real local business. Aayush built this site as practice, not as a commissioned client job.", "source": { "key": "captain", "path": ".firstmate/HANDOFF.md", "note": "2026-12-07 Q4; old site: the brand is real, the site is my own concept (scout-profile.md, Experience)" }, "verified": true },
+    "contribution": { "text": "Sole committer: 47 commits, 2026-11-10 to 2026-11-21.", "source": { "key": "github-repo", "note": "git shortlog; scout-projects.md 3.1, Contribution" }, "verified": true },
+    "aiAssistance": { "text": "Stub: no per-project AI wording confirmed by the captain yet.", "source": { "key": "github-repo", "path": "AGENTS.md", "note": "scout-projects.md 3.1, Contribution" }, "verified": false },
+    "stack": [], "implementation": [], "features": [], "challenges": [], "metrics": [], "media": [],
+    "liveUrl": { "url": "https://lamjung-drop.aayushthapaa213.workers.dev", "status": 200, "title": "The Lamjung Drop · Drinking water from Lamjung", "source": { "key": "live-check", "checkedAt": "2026-12-07", "note": "scout-projects.md 3.1" }, "verified": true },
+    "repo": { "visibility": "private" },
+    "place": { "gatewayAnchor": "projects.gateway.the-lamjung-drop" },
+    "captainChecks": ["Per-project AI wording; whether contact details on the live site are real (scout-projects 5.5)"]
+  },
+  {
+    "slug": "buildmypc", "name": "BuildMyPC", "tier": "flagship", "order": 2, "year": 2026,
+    "source": { "key": "github-repo", "url": "https://github.com/aayushthapa213/buildmypc", "note": "private repo; scout-projects.md 3.2" },
+    "verified": true,
+    "maturity": { "level": "mvp", "text": "Complete MVP; prices are a snapshot from 2026-11-23/24.", "source": { "key": "github-repo", "path": "docs/product/demo-script.md", "note": "scout-projects.md 3.2, Maturity" }, "verified": true },
+    "problem": { "text": "Generic PC builders assume US or EU stock and prices. In Nepal, availability is patchy and prices vary a lot between shops.", "source": { "key": "github-repo", "path": "docs/product/vision.md", "note": "scout-projects.md 3.2, Problem" }, "verified": true },
+    "concept": { "text": "Pick parts or enter a budget; get rule-based compatibility, NPR prices with a source and date, and an interactive 3D view.", "source": { "key": "github-repo", "path": "README.md", "note": "scout-projects.md 3.2, Concept" }, "verified": true },
+    "contribution": { "text": "Sole committer: 40 commits, 2026-11-23 to 2026-11-24.", "source": { "key": "github-repo", "note": "git shortlog -sne; scout-projects.md 3.2, Contribution" }, "verified": true },
+    "aiAssistance": { "text": "I design and spec the product, direct AI agent crews to build it, and review and own every decision.", "source": { "key": "captain", "path": ".firstmate/HANDOFF.md", "note": "2026-12-07 Q2; repo evidence: CLAUDE.md, docs/ops/usage-log.md (scout-projects.md 3.2)" }, "verified": true },
+    "stack": [
+      { "name": "Astro", "version": "^7.4.13" }, { "name": "React", "version": "^19.3.1" }, { "name": "three", "version": "^0.187.0" },
+      { "name": "@react-three/fiber", "version": "^9.8.2" }, { "name": "Tailwind CSS", "version": "^4.3.5" }, { "name": "zod", "version": "^4.6.7" },
+      { "name": "Cloudflare Workers" }
+    ],
+    "implementation": [
+      { "text": "Compatibility engine with per-part rule files (CPU, GPU, PSU, RAM, storage, case, cooler); 25 rules.", "source": { "key": "github-repo", "path": "src/lib/compat/rules/", "note": "scout-projects.md 3.2, Notable functionality" }, "verified": true },
+      { "text": "Deterministic budget recommender and performance bands.", "source": { "key": "github-repo", "path": "src/lib/recommend/", "note": "scout-projects.md 3.2, Architecture" }, "verified": true }
+    ],
+    "architecture": {
+      "summary": { "text": "Static Astro site on Cloudflare Workers with zod-validated JSON catalogue and price data; no database.", "source": { "key": "github-repo", "path": "src/lib/schema/", "note": "scout-projects.md 3.2, Architecture" }, "verified": true },
+      "components": [
+        { "name": "Compatibility engine", "role": "rule checks between selected parts", "path": "src/lib/compat/" },
+        { "name": "Recommender", "role": "deterministic budget build", "path": "src/lib/recommend/" },
+        { "name": "3D viewer", "role": "build-to-scene mapping", "path": "src/lib/scene/" }
+      ]
+    },
+    "features": [
+      { "text": "Shareable build URL.", "source": { "key": "github-repo", "path": "src/lib/build-url.ts", "note": "scout-projects.md 3.2, Notable functionality" }, "verified": true },
+      { "text": "Interactive 3D view with exploded view and case colour; phones get a still image.", "source": { "key": "github-repo", "path": "docs/product/demo-script.md", "note": "scout-projects.md 3.2, Notable functionality and Images" }, "verified": true }
+    ],
+    "challenges": [
+      { "text": "Part data came from sites that refused or timed out, so the project follows a 'no invented data' rule.", "source": { "key": "github-repo", "path": "docs/ops/usage-log.md", "note": "scout-projects.md 3.2, Challenges visible" }, "verified": true }
+    ],
+    "metrics": [], "media": [],
+    "liveUrl": { "url": "https://buildmypc.aayushthapaa213.workers.dev", "status": 200, "title": "BuildMyPC: plan your PC with Nepali prices", "source": { "key": "live-check", "checkedAt": "2026-12-07", "note": "scout-projects.md 3.2" }, "verified": true },
+    "repo": { "visibility": "private" },
+    "place": { "gatewayAnchor": "projects.gateway.buildmypc" },
+    "captainChecks": []
+  },
+  {
+    "slug": "shopit-nepal", "name": "ShopIt Nepal redesign", "tier": "flagship", "order": 3, "year": 2026,
+    "source": { "key": "github-repo", "url": "https://github.com/aayushthapa213/shopit-nepal", "note": "private repo; scout-projects.md 3.3" },
+    "verified": true,
+    "maturity": { "level": "prototype", "text": "Working storefront and API; payments and delivery zones are not done.", "source": { "key": "github-repo", "path": "README.md", "note": "scout-projects.md 3.3, Maturity" }, "verified": true },
+    "problem": { "text": "A redesign of an existing Nepali grocery shop, built from its real catalogue data.", "source": { "key": "github-repo", "path": "README.md", "note": "scout-projects.md 3.3, Problem and concept" }, "verified": true },
+    "concept": { "text": "An unofficial redesign concept, not affiliated with the shop.", "source": { "key": "old-site", "url": "https://aayush04.com.np/", "note": "scout-profile.md, Experience: footer 'Unofficial redesign concept · not affiliated'" }, "verified": true },
+    "contribution": { "text": "Sole committer: 42 commits, 2026-11-26 to 2026-11-27.", "source": { "key": "github-repo", "note": "git shortlog; scout-projects.md 3.3, Contribution" }, "verified": true },
+    "aiAssistance": { "text": "Stub: no per-project AI wording confirmed by the captain yet.", "source": { "key": "github-repo", "note": "scout-projects.md 3.3, Contribution: commits show an agent-crew workflow" }, "verified": false },
+    "stack": [], "implementation": [], "features": [], "challenges": [], "metrics": [], "media": [],
+    "liveUrl": { "url": "https://shopit-nepal-ach1.vercel.app", "status": 200, "title": "ShopIt · Fresh groceries in minutes · Kathmandu", "source": { "key": "live-check", "checkedAt": "2026-12-07", "note": "scout-projects.md 3.3; storefront only, the API host timed out" }, "verified": true },
+    "repo": { "visibility": "private" },
+    "place": { "gatewayAnchor": "projects.gateway.shopit-nepal" },
+    "captainChecks": ["Confirm self-initiated redesign (scout-projects 5.6); API host liveness"]
+  },
+  {
+    "slug": "ird-coupon-checker", "name": "IRD Coupon Checker", "tier": "flagship", "order": 4, "year": 2026,
+    "source": { "key": "github-repo", "url": "https://github.com/aayushthapa213/ird-coupon-checker", "note": "private repo; scout-projects.md 3.4" },
+    "verified": true,
+    "maturity": { "level": "complete", "text": "A complete small tool, live.", "source": { "key": "github-repo", "note": "scout-projects.md 3.4, Maturity" }, "verified": true },
+    "problem": { "text": "Tells a user whether their IRD bill coupon has won a prize in the Taxpayer Incentive Gift Program.", "source": { "key": "github-repo", "path": "api/README.md", "note": "scout-projects.md 3.4, Problem" }, "verified": true },
+    "concept": { "text": "Screenshot the coupon, read it with OCR in the browser, and check the number against the official winners list.", "source": { "key": "github-repo", "note": "scout-projects.md 3.4, Concept" }, "verified": true },
+    "contribution": { "text": "Sole committer: 14 commits, 2026-12-04 to 2026-12-06.", "source": { "key": "github-repo", "note": "git shortlog; scout-projects.md 3.4, Contribution" }, "verified": true },
+    "aiAssistance": { "text": "Stub: AI use is not stated in the repo and no wording is confirmed.", "source": { "key": "github-repo", "note": "scout-projects.md 3.4, Contribution: likely but not stated" }, "verified": false },
+    "stack": [], "implementation": [], "features": [], "challenges": [], "metrics": [], "media": [],
+    "liveUrl": { "url": "https://ird-coupon-checker.aayushthapaa213.workers.dev", "status": 200, "title": "Bill Coupon Check | बिल कुपन जाँच", "source": { "key": "live-check", "checkedAt": "2026-12-07", "note": "scout-projects.md 3.4" }, "verified": true },
+    "repo": { "visibility": "private" },
+    "place": { "gatewayAnchor": "projects.gateway.ird-coupon-checker" },
+    "captainChecks": ["Per-project AI wording; comfortable showing it publicly (scout-projects 5.10)"]
+  }
+]

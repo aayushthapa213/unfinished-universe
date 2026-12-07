@@ -1,0 +1,5 @@
+[
+  { "id": "email", "label": "Email", "href": "mailto:aayushthapaa213@gmail.com", "primary": true, "source": { "key": "old-site", "url": "https://aayush04.com.np/", "note": "scout-profile.md, Contact & links; identical on the GitHub profile" }, "verified": true },
+  { "id": "github", "label": "GitHub", "href": "https://github.com/aayushthapa213", "primary": true, "source": { "key": "github-profile", "url": "https://github.com/aayushthapa213", "note": "scout-profile.md, Contact & links: HTTP 200" }, "verified": true },
+  { "id": "linkedin", "label": "LinkedIn", "href": "https://www.linkedin.com/in/aayushthapaa/", "primary": true, "source": { "key": "old-site", "url": "https://aayush04.com.np/", "note": "scout-profile.md, Facts: LinkedIn profile. The URL is published on the old site and the GitHub profile, so the link is verified. Profile content (headline, about, skills) is unread and stays unused." }, "verified": true }
+]

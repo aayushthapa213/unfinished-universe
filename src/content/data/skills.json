@@ -1,0 +1,29 @@
+[
+  {
+    "id": "frontend",
+    "label": "Frontend",
+    "skills": [
+      { "name": "React", "evidence": ["buildmypc", "shopit-nepal", "the-lamjung-drop"], "source": { "key": "old-site", "url": "https://aayush04.com.np/", "note": "scout-profile.md, Skills: Frontend; versions in scout-projects.md 3.1-3.3" }, "verified": true },
+      { "name": "Next.js", "evidence": ["shopit-nepal", "the-lamjung-drop"], "source": { "key": "old-site", "url": "https://aayush04.com.np/", "note": "scout-profile.md, Skills: Frontend; scout-projects.md 3.1, 3.3" }, "verified": true },
+      { "name": "TypeScript", "evidence": ["buildmypc", "shopit-nepal", "the-lamjung-drop"], "source": { "key": "old-site", "url": "https://aayush04.com.np/", "note": "scout-profile.md, Skills: Frontend; scout-projects.md 3.1-3.3" }, "verified": true },
+      { "name": "Tailwind CSS", "evidence": ["buildmypc", "shopit-nepal", "the-lamjung-drop"], "source": { "key": "old-site", "url": "https://aayush04.com.np/", "note": "scout-profile.md, Skills: Frontend; scout-projects.md 3.1-3.3" }, "verified": true },
+      { "name": "three.js / React Three Fiber", "evidence": ["buildmypc"], "source": { "key": "github-repo", "path": "package.json", "note": "scout-projects.md 3.2, Stack" }, "verified": true }
+    ]
+  },
+  {
+    "id": "backend",
+    "label": "Backend and deploy",
+    "skills": [
+      { "name": "NestJS", "evidence": ["shopit-nepal"], "source": { "key": "github-repo", "path": "apps/api/package.json", "note": "scout-projects.md 3.3, Stack" }, "verified": true },
+      { "name": "Supabase and row-level security", "evidence": ["the-lamjung-drop"], "source": { "key": "github-repo", "path": "supabase/migrations/", "note": "scout-projects.md 3.1, Architecture: 11 migrations, 44 policies" }, "verified": true },
+      { "name": "Cloudflare Workers", "evidence": ["buildmypc", "the-lamjung-drop", "ird-coupon-checker"], "source": { "key": "old-site", "url": "https://aayush04.com.np/", "note": "scout-profile.md, Skills: Design and deploy; wrangler configs in scout-projects.md 3.1, 3.2, 3.4" }, "verified": true }
+    ]
+  },
+  {
+    "id": "ai-workflow",
+    "label": "Tooling and AI workflow",
+    "skills": [
+      { "name": "Directing AI agent crews", "evidence": ["buildmypc"], "source": { "key": "captain", "path": ".firstmate/HANDOFF.md", "note": "2026-12-07 Q2; repo evidence in scout-projects.md 3.2 (CLAUDE.md, usage-log)" }, "verified": true }
+    ]
+  }
+]
