@@ -14,7 +14,8 @@
     "lint": "eslint .",
     "test": "vitest run",
     "test:e2e": "playwright test",
-    "size": "node scripts/check-bundle-size.mjs"
+    "size": "node scripts/check-bundle-size.mjs",
+    "validate:content": "node scripts/validate-content.ts"
   },
   "dependencies": {
     "@react-three/drei": "10.7.9",
