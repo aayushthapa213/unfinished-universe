@@ -8,3 +8,5 @@ export { seedStore, useSeed } from './seedStore';
 export type { SeedOverride, SeedPoint, SeedState } from './seedStore';
 export { gateBoundsKeys, gateStore, useGate } from './gateStore';
 export type { GateState } from './gateStore';
+export { introStore, useIntro } from './introStore';
+export type { IntroFrame, IntroState, Xyz } from './introStore';

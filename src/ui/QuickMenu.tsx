@@ -2,7 +2,7 @@ import { useEffect, useRef } from 'react';
 import { CHAPTERS } from '../content';
 import { Contact } from './Contact';
 import { LiteToggle } from './LiteToggle';
-import { SkipIntro } from './SkipIntro';
+import { ReplayIntro } from './SkipIntro';
 import { navigateTo } from './nav';
 
 interface Props {
@@ -76,7 +76,7 @@ export function QuickMenu({ open, onOpenChange, buttonRef }: Props) {
       </ol>
       <div className="menu-actions">
         <LiteToggle />
-        <SkipIntro onDone={() => onOpenChange(false)} />
+        <ReplayIntro onDone={() => onOpenChange(false)} />
       </div>
     </div>
   );

@@ -1,5 +1,6 @@
 import { lazy, Suspense, useEffect, useRef, useState } from 'react';
-import { LoadingVeil, DocumentFlow, DomStage, GatePlates, ProjectPanel, TopBar, WorldNotice, scrollToHash, useOpenProjectSlug } from '../ui';
+import { skipIntro } from '../animation';
+import { Letterbox, LoadingVeil, SkipIntro, DocumentFlow, DomStage, GatePlates, ProjectPanel, TopBar, WorldNotice, scrollToHash, useOpenProjectSlug } from '../ui';
 import { getDriverMetrics, openDeepLink, scrollFromProgress, startNavigation, startScrollDriver, WORLD_LAYOUT } from '../scroll';
 import { gateStore, modeStore, progressStore, useMode } from '../state';
 import { probeGpu } from './boot';
@@ -49,6 +50,12 @@ export function App() {
   const mode = useMode((s) => s.mode);
   const worldReady = useMode((s) => s.worldReady);
   const slug = useOpenProjectSlug();
+  const notice = useMode((s) => s.notice);
+  const reduced = useMode((s) => s.reducedMotion);
+  // The intro never outlives the world it films: document mode, context loss, a failed chunk, reduced motion.
+  useEffect(() => {
+    if (mode !== 'world' || notice === 'world-failed' || notice === 'context-lost' || reduced) skipIntro();
+  }, [mode, notice, reduced]);
   const bg = useRef<HTMLDivElement>(null);
   const [showWorld, setShowWorld] = useState(false);
   const layout = mode === 'world' && worldReady ? 'world' : 'document';
@@ -102,6 +109,7 @@ export function App() {
     <>
       <div id="app-bg" ref={bg}>
         <TopBar />
+        <SkipIntro />
         <DocumentFlow />
         <DomStage active={layout === 'world'} />
         <GatePlates active={layout === 'world'} />
@@ -109,6 +117,7 @@ export function App() {
       </div>
       <ProjectPanel slug={slug} background={bg} />
       <LoadingVeil />
+      <Letterbox />
       <WorldNotice onRestore={restoreWorld} />
       {mode === 'world' && showWorld && (
         <World onFail={() => modeStore.getState().setNotice('world-failed')} />

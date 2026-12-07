@@ -18,7 +18,10 @@ type Hook = {
 
 test.beforeEach(async ({ page }) => {
   // Headless Chromium has a software renderer (lite by default); a saved 3D choice opts in.
-  await page.addInitScript(() => localStorage.setItem('uu:mode', 'world'));
+  await page.addInitScript(() => {
+    localStorage.setItem('uu:mode', 'world');
+    sessionStorage.setItem('uu:intro', '1'); // seen: the intro has its own spec
+  });
 });
 
 async function openWorld(page: Page, url: string) {

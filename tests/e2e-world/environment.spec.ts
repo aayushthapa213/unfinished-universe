@@ -9,7 +9,10 @@ type Stats = { calls: number; triangles: number; tier: number };
 const hook = 'window.__uuWorld';
 
 test.beforeEach(async ({ page }) => {
-  await page.addInitScript(() => localStorage.setItem('uu:mode', 'world'));
+  await page.addInitScript(() => {
+    localStorage.setItem('uu:mode', 'world');
+    sessionStorage.setItem('uu:intro', '1'); // seen: the intro has its own spec
+  });
 });
 
 async function openWorld(page: Page) {
